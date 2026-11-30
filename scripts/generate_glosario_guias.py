@@ -125,7 +125,7 @@ TERMS: list[dict] = [
         "title": "RBL: lista negra de correo | InboxSeguro",
         "description": "Qué es una RBL (lista negra de correo), por qué importa a tu empresa y cómo revisar tu IP o dominio con el verificador gratuito de InboxSeguro.",
         "definition": "Una RBL (Realtime Blackhole List o lista negra de correo) es un listado público de direcciones IP o dominios asociados a envío abusivo o no deseado, consultado por servidores receptores antes de aceptar o clasificar un mensaje.",
-        "why": "Si la IP o el dominio de envío de tu empresa aparecen en una RBL, los receptores pueden rechazar el correo, enviarlo a spam o bajar su prioridad. InboxSeguro monitorea de forma horaria seis RBL (Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer) y ofrece guía de remoción cuando hay listado.",
+        "why": "Si la IP o el dominio de envío de tu empresa aparecen en una RBL, los receptores pueden rechazar el correo, enviarlo a spam o bajar su prioridad. InboxSeguro monitorea de forma horaria seis RBL (Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer) y ofrece guía de remoción cuando hay listado. En el artículo <a href=\"/blog/que-es-una-rbl-lista-negra-dns/\" class=\"text-brand-600 hover:underline\">qué es una RBL y cómo funciona una lista negra</a> explicamos cómo se hace la consulta DNS, qué significa cada respuesta y qué hacer si estás listado.",
         "example_title": "Cómo se consulta una RBL (RFC 5782)",
         "example": "Las RBL no se publican en el DNS de tu dominio como SPF o DMARC. El receptor consulta el listado formando un nombre DNS: los octetos de la IP en orden inverso, seguidos de la zona de la lista.\n\nEjemplo: IP 203.0.113.10 → consulta 10.113.0.203.bl.ejemplo-rbl.net (RFC 5782).\n\nPara revisar tu dominio o IP puedes usar el verificador de listas negras de InboxSeguro.",
         "errors": [
@@ -136,8 +136,11 @@ TERMS: list[dict] = [
         "tool_href": "/verificar-lista-negra",
         "tool_label": "Verificar listas negras (gratis)",
         "tool_cta": "Revisa si tu IP o dominio aparece en listas negras",
-        "blog_href": "/blog/como-saber-si-mi-dominio-esta-en-lista-negra/",
-        "blog_label": "Cómo saber si tu dominio está en lista negra",
+        "blog_href": "/blog/que-es-una-rbl-lista-negra-dns/",
+        "blog_label": "Qué es una RBL y cómo funciona una lista negra",
+        "blog_more": [
+            ("/blog/como-saber-si-mi-dominio-esta-en-lista-negra/", "Cómo saber si tu dominio está en lista negra"),
+        ],
         "sources": [
             ("RFC 5782 — DNS Blacklists and Whitelists", "https://www.rfc-editor.org/rfc/rfc5782.html"),
             ("Spamcop Blocking List", "https://www.spamcop.net/bl.shtml"),
@@ -149,7 +152,7 @@ TERMS: list[dict] = [
         "title": "Registro MX: qué es y ejemplo | InboxSeguro",
         "description": "Qué es el registro MX, ejemplo con ejemplo.cl según valores de Google Workspace y cómo verificarlo con MX Lookup gratis.",
         "definition": "Un registro MX (Mail Exchanger) es un registro DNS que indica el nombre de host que acepta correo para un dominio, junto con una prioridad numérica (menor número = mayor prioridad de intento).",
-        "why": "Sin MX correcto, el correo entrante no llega a tu empresa (o llega al host equivocado). Un MX mal apuntado también afecta diagnósticos de entregabilidad y la coherencia con la autenticación del proveedor de correo.",
+        "why": "Sin MX correcto, el correo entrante no llega a tu empresa (o llega al host equivocado). Un MX mal apuntado también afecta diagnósticos de entregabilidad y la coherencia con la autenticación del proveedor de correo. Si tu empresa dejó de recibir correo o cambió de proveedor, lee <a href=\"/blog/que-es-un-registro-mx/\" class=\"text-brand-600 hover:underline\">qué es un registro MX y cómo revisarlo</a>.",
         "example_title": "Ejemplo MX para ejemplo.cl (Google Workspace)",
         "example": "Valor vigente documentado por Google, válido para cualquier cuenta de Google Workspace:\nejemplo.cl.  IN  MX  1  smtp.google.com.\n\nLos valores MX antiguos que comienzan con ASPMX (p. ej. prioridad 1 ASPMX.L.GOOGLE.COM) corresponden a configuraciones de Google Workspace anteriores a 2023 y Google los sigue admitiendo. Si el correo ya funciona con Google Workspace, no hace falta cambiar los MX.\n\nOtros proveedores entregan sus propios hosts y prioridades: usa siempre los que indique tu documentación.\n\nEl destino del MX debe ser un nombre de host con A/AAAA. Según RFC 2181 §10.3, el destino de un registro MX no puede ser un alias (CNAME).",
         "errors": [
@@ -160,8 +163,11 @@ TERMS: list[dict] = [
         "tool_href": "/mx-lookup",
         "tool_label": "MX Lookup (gratis)",
         "tool_cta": "Consulta los registros MX de tu dominio",
-        "blog_href": "/blog/mis-correos-llegan-a-spam/",
-        "blog_label": "Por qué tus correos llegan a spam",
+        "blog_href": "/blog/que-es-un-registro-mx/",
+        "blog_label": "Qué es un registro MX y cómo revisarlo",
+        "blog_more": [
+            ("/blog/mis-correos-llegan-a-spam/", "Por qué tus correos llegan a spam"),
+        ],
         "sources": [
             ("RFC 5321 — SMTP (resolución MX)", "https://www.rfc-editor.org/rfc/rfc5321.html#section-5"),
             ("RFC 2181 §10.3 — destino MX no puede ser CNAME", "https://www.rfc-editor.org/rfc/rfc2181.html#section-10.3"),
@@ -323,6 +329,14 @@ def term_main(term: dict) -> str:
         f'<li><a href="{url}" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">{label}</a></li>'
         for label, url in term["sources"]
     )
+    blog_items = [(term["blog_href"], term["blog_label"]), *list(term.get("blog_more") or [])]
+    blog_articles = "\n".join(
+        "    <p class=\"text-slate-600 leading-relaxed\">\n"
+        "      Artículo:\n"
+        f'      <a href="{href}" class="text-brand-600 hover:underline">{label}</a>.\n'
+        "    </p>"
+        for href, label in blog_items
+    )
     return f"""
 <section class="py-12 bg-slate-900 text-white">
   <div class="max-w-3xl mx-auto px-4">
@@ -364,10 +378,7 @@ def term_main(term: dict) -> str:
       <a href="{term["tool_href"]}" class="text-brand-600 hover:underline font-semibold">{term["tool_label"]}</a>
       — {term["tool_cta"]}.
     </p>
-    <p class="text-slate-600 leading-relaxed">
-      Artículo:
-      <a href="{term["blog_href"]}" class="text-brand-600 hover:underline">{term["blog_label"]}</a>.
-    </p>
+    {blog_articles}
     <p class="text-slate-600 leading-relaxed">
       Volver al <a href="/glosario/" class="text-brand-600 hover:underline">índice del glosario</a>.
     </p>

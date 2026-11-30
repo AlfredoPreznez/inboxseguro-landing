@@ -1,11 +1,11 @@
 ---
-title: "Mis correos llegan a spam: la causa oculta"
+title: "Mis correos llegan a spam: qué revisar"
 slug: mis-correos-llegan-a-spam
-description: "¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre. Aprende a encontrarlos."
-excerpt: "¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre."
+description: "Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra."
+excerpt: "Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra."
 category: Entregabilidad
 date: 2026-10-13
-updated: 2026-10-13
+updated: 2026-11-30
 tags: [entregabilidad, spam, spf, dkim, dmarc]
 keyword_objetivo: mis correos llegan a spam
 featured: false
@@ -23,6 +23,9 @@ draft: false
 ---
 
 Si los correos de tu empresa terminan en spam, lo primero que se suele revisar es el contenido: palabras "sospechosas", demasiados enlaces o imágenes pesadas. Eso influye, pero muchas veces la causa está en otra parte: hay servicios que envían correo con el dominio de la empresa y que nadie configuró ni administra.
+
+> **¿Quieres descartar una lista negra ahora?** Consulta tu IP o tu dominio con el [verificador de listas negras](/verificar-lista-negra). Revisa Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer.
+
 
 ## Tu dominio envía correo desde más lugares de los que crees
 
@@ -53,6 +56,8 @@ Alguien de marketing contrató una herramienta hace tiempo, un proveedor configu
 4. **Activen DMARC primero en modo monitoreo** (`p=none`) y lean los reportes para descubrir los servicios que faltaban. Solo después avancen a `p=quarantine` y luego a `p=reject`.
 
    > **Advertencia:** pasar a cuarentena o rechazo antes de autorizar todos los servicios legítimos puede mandar a spam o bloquear sus propias facturas, avisos o newsletters.
+
+Si además sospechas de un listado, vuelve a [verificar tu IP o tu dominio en listas negras](/verificar-lista-negra).
 
 ## Cómo ayuda InboxSeguro
 

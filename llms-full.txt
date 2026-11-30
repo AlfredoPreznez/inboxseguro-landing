@@ -49,7 +49,7 @@ Las herramientas de verificación son gratis. La plataforma InboxSeguro no es gr
 - [Cómo verificar el registro SPF de tu dominio](https://www.inboxseguro.com/blog/como-verificar-spf-de-tu-dominio/): revisar que haya un solo registro, leer ~all y -all, comprobar el resultado en un correo real y errores frecuentes.
 - [Error 550 5.7.26, 5.7.27, 5.7.25 y 4.7.28 de Gmail](https://www.inboxseguro.com/blog/error-550-5-7-26-gmail-dmarc/): qué dice Google sobre rechazos por DMARC, SPF, PTR y límites de frecuencia, y cómo diagnosticar con cabeceras.
 - [Error 550 5.7.515 de Outlook: causa y solución](https://www.inboxseguro.com/blog/error-550-5-7-515-outlook/): qué significa el error 550 5.7.515 de Outlook.com, qué exige Microsoft (SPF, DKIM y DMARC alineado) y cómo corregir el rechazo.
-- [Mis correos llegan a spam: la causa oculta](https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/): servicios que envían con tu dominio sin administración clara.
+- [Mis correos llegan a spam: qué revisar](https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/): servicios que envían con tu dominio sin administración clara, y cómo consultar si tu IP o dominio está en una lista negra.
 - [Phishing con IA: qué frena DMARC y qué no](https://www.inboxseguro.com/blog/phishing-con-ia-dmarc/): qué ataques con el dominio exacto frena DMARC y cuáles no.
 - [Qué es BIMI y cómo mostrar tu logo en Gmail](https://www.inboxseguro.com/blog/que-es-bimi-logo-en-gmail/): qué es BIMI y qué necesita tu empresa para mostrar su logo en Gmail: certificado VMC o CMC, DMARC en quarantine o reject, logo SVG y registro TXT.
 - [Qué es DMARC y cómo activarlo sin riesgos](https://www.inboxseguro.com/blog/que-es-dmarc-como-activarlo/): políticas none, quarantine y reject, y avance por etapas.
@@ -106,7 +106,7 @@ Las herramientas de verificación son gratis. La plataforma InboxSeguro no es gr
 - URL Canónica: https://www.inboxseguro.com/glosario/rbl/
 - Definición: Una RBL (Realtime Blackhole List o lista negra de correo) es un listado público de direcciones IP o dominios asociados a envío abusivo o no deseado, consultado por servidores receptores antes de aceptar o clasificar un mensaje.
 
-Si la IP o el dominio de envío de tu empresa aparecen en una RBL, los receptores pueden rechazar el correo, enviarlo a spam o bajar su prioridad. InboxSeguro monitorea de forma horaria seis RBL (Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer) y ofrece guía de remoción cuando hay listado.
+Si la IP o el dominio de envío de tu empresa aparecen en una RBL, los receptores pueden rechazar el correo, enviarlo a spam o bajar su prioridad. InboxSeguro monitorea de forma horaria seis RBL (Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer) y ofrece guía de remoción cuando hay listado. En el artículo [qué es una RBL y cómo funciona una lista negra](/blog/que-es-una-rbl-lista-negra-dns/) explicamos cómo se hace la consulta DNS, qué significa cada respuesta y qué hacer si estás listado.
 
 #### Cómo se consulta una RBL (RFC 5782)
 
@@ -125,7 +125,7 @@ Errores habituales:
 - URL Canónica: https://www.inboxseguro.com/glosario/registro-mx/
 - Definición: Un registro MX (Mail Exchanger) es un registro DNS que indica el nombre de host que acepta correo para un dominio, junto con una prioridad numérica (menor número = mayor prioridad de intento).
 
-Sin MX correcto, el correo entrante no llega a tu empresa (o llega al host equivocado). Un MX mal apuntado también afecta diagnósticos de entregabilidad y la coherencia con la autenticación del proveedor de correo.
+Sin MX correcto, el correo entrante no llega a tu empresa (o llega al host equivocado). Un MX mal apuntado también afecta diagnósticos de entregabilidad y la coherencia con la autenticación del proveedor de correo. Si tu empresa dejó de recibir correo o cambió de proveedor, lee [qué es un registro MX y cómo revisarlo](/blog/que-es-un-registro-mx/).
 
 #### Ejemplo MX para ejemplo.cl (Google Workspace)
 
@@ -472,7 +472,7 @@ Errores frecuentes:
 
 Un día, un cliente te dice que no le llegó la factura. Al rato, alguien de ventas recibe un rebote con un código extraño. Si te preguntas cómo saber si tu dominio está en una lista negra, o si la que está bloqueada es la IP desde la que envías, esta guía te explica en lenguaje simple qué son estas listas, por qué una empresa puede terminar en una sin haber enviado spam y qué hacer para salir.
 
-> **¿Necesitas comprobar tu servidor ahora mismo?** Si tus mensajes están rebotando o quieres saber si tu servidor de correo aparece listado, usa directamente nuestro [verificador de listas negras](/verificar-lista-negra).
+> **¿Quieres comprobar tu dominio o tu IP ahora?** Si tus mensajes rebotan o quieres saber si aparecen en una lista negra, usa el [verificador de listas negras](/verificar-lista-negra). Consulta Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer.
 
 ## Qué es una lista negra de correo (DNSBL)
 
@@ -1221,10 +1221,13 @@ Para empezar, revisa tu dominio con el [diagnóstico de dominio](/domain-checker
 - [RFC 7208: SPF](https://www.rfc-editor.org/rfc/rfc7208), sección 4.6.4.
 - [RFC 8601: Message Header Field for Indicating Message Authentication Status](https://www.rfc-editor.org/rfc/rfc8601).
 
-### Mis correos llegan a spam: la causa oculta
+### Mis correos llegan a spam: qué revisar
 - URL Canónica: https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/
 
 Si los correos de tu empresa terminan en spam, lo primero que se suele revisar es el contenido: palabras "sospechosas", demasiados enlaces o imágenes pesadas. Eso influye, pero muchas veces la causa está en otra parte: hay servicios que envían correo con el dominio de la empresa y que nadie configuró ni administra.
+
+> **¿Quieres descartar una lista negra ahora?** Consulta tu IP o tu dominio con el [verificador de listas negras](/verificar-lista-negra). Revisa Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer.
+
 
 ## Tu dominio envía correo desde más lugares de los que crees
 
@@ -1255,6 +1258,8 @@ Alguien de marketing contrató una herramienta hace tiempo, un proveedor configu
 4. **Activen DMARC primero en modo monitoreo** (`p=none`) y lean los reportes para descubrir los servicios que faltaban. Solo después avancen a `p=quarantine` y luego a `p=reject`.
 
    > **Advertencia:** pasar a cuarentena o rechazo antes de autorizar todos los servicios legítimos puede mandar a spam o bloquear sus propias facturas, avisos o newsletters.
+
+Si además sospechas de un listado, vuelve a [verificar tu IP o tu dominio en listas negras](/verificar-lista-negra).
 
 ## Cómo ayuda InboxSeguro
 

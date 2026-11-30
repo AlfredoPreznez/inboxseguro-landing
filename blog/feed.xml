@@ -73,7 +73,7 @@
       <link>https://www.inboxseguro.com/blog/como-saber-si-mi-dominio-esta-en-lista-negra/</link>
       <guid isPermaLink="true">https://www.inboxseguro.com/blog/como-saber-si-mi-dominio-esta-en-lista-negra/</guid>
       <pubDate>Mon, 19 Oct 2026 00:00:00 -0000</pubDate>
-      <description>Cómo saber si tu dominio o tu IP está en una lista negra, qué errores revisar en Gmail y Microsoft 365, y cómo pedir la salida sin volver a caer.</description>
+      <description>Cómo saber si tu dominio o tu IP está en una lista negra, qué significa el rebote y cómo consultarlo con el verificador gratuito.</description>
     </item>
     <item>
       <title>Cómo verificar DKIM de tu dominio paso a paso</title>
@@ -90,11 +90,11 @@
       <description>¿Alguien envía correos falsos con el dominio de tu empresa? Aprende a detectarlo con reportes DMARC y a separar tus servicios legítimos de los falsos.</description>
     </item>
     <item>
-      <title>Mis correos llegan a spam: la causa oculta</title>
+      <title>Mis correos llegan a spam: qué revisar</title>
       <link>https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/</link>
       <guid isPermaLink="true">https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/</guid>
       <pubDate>Tue, 13 Oct 2026 00:00:00 -0000</pubDate>
-      <description>¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre. Aprende a encontrarlos.</description>
+      <description>Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra.</description>
     </item>
     <item>
       <title>Qué es DMARC y cómo activarlo sin riesgos</title>
