@@ -6,6 +6,13 @@
     <description>Guías prácticas de seguridad de correo para empresas.</description>
     <language>es-cl</language>
     <item>
+      <title>Qué es un registro MX y cómo revisarlo</title>
+      <link>https://www.inboxseguro.com/blog/que-es-un-registro-mx/</link>
+      <guid isPermaLink="true">https://www.inboxseguro.com/blog/que-es-un-registro-mx/</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 -0000</pubDate>
+      <description>Qué es un registro MX, cómo lo usan los servidores para entregarte correo, qué indica la prioridad y cómo revisarlo si tu empresa dejó de recibir correos.</description>
+    </item>
+    <item>
       <title>Qué es una RBL y cómo funciona una lista negra</title>
       <link>https://www.inboxseguro.com/blog/que-es-una-rbl-lista-negra-dns/</link>
       <guid isPermaLink="true">https://www.inboxseguro.com/blog/que-es-una-rbl-lista-negra-dns/</guid>

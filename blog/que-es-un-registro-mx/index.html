@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qué es un registro MX y cómo revisarlo | InboxSeguro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="description" content="Qué es un registro MX, cómo lo usan los servidores para entregarte correo, qué indica la prioridad y cómo revisarlo si tu empresa dejó de recibir correos.">
+    <link rel="canonical" href="https://www.inboxseguro.com/blog/que-es-un-registro-mx/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="InboxSeguro">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:url" content="https://www.inboxseguro.com/blog/que-es-un-registro-mx/">
+    <meta property="og:title" content="Qué es un registro MX y cómo revisarlo | InboxSeguro">
+    <meta property="og:description" content="Qué es un registro MX, cómo lo usan los servidores para entregarte correo, qué indica la prioridad y cómo revisarlo si tu empresa dejó de recibir correos.">
+    <meta property="og:image" content="https://www.inboxseguro.com/blog/covers/que-es-un-registro-mx.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Qué es un registro MX y cómo revisarlo | InboxSeguro">
+    <meta name="twitter:description" content="Qué es un registro MX, cómo lo usan los servidores para entregarte correo, qué indica la prioridad y cómo revisarlo si tu empresa dejó de recibir correos.">
+    <meta name="twitter:image" content="https://www.inboxseguro.com/blog/covers/que-es-un-registro-mx.png">
+    <link rel="alternate" type="application/rss+xml" title="Blog InboxSeguro" href="https://www.inboxseguro.com/blog/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
+    <link rel="stylesheet" href="/styles.css?v=1.0.8">
+    <link rel="stylesheet" href="/blog.css?v=1.2.3">
+    
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Qué es un registro MX y cómo revisarlo",
+  "description": "Qué es un registro MX, cómo lo usan los servidores para entregarte correo, qué indica la prioridad y cómo revisarlo si tu empresa dejó de recibir correos.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "author": {
+    "@type": "Organization",
+    "name": "InboxSeguro"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "InboxSeguro",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.inboxseguro.com/logo.png"
+    }
+  },
+  "image": [
+    "https://www.inboxseguro.com/blog/covers/que-es-un-registro-mx.png"
+  ],
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.inboxseguro.com/blog/que-es-un-registro-mx/"
+  },
+  "url": "https://www.inboxseguro.com/blog/que-es-un-registro-mx/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://www.inboxseguro.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://www.inboxseguro.com/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Qué es un registro MX y cómo revisarlo",
+      "item": "https://www.inboxseguro.com/blog/que-es-un-registro-mx/"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué pasa si mi dominio no tiene registro MX?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Según la RFC 5321 (sección 5.1), si no hay registros MX, quien envía trata el dominio como si tuviera un MX implícito con preferencia 0 que apunta al propio dominio, y usa sus registros A o AAAA. Si en esas direcciones no hay un servidor de correo, la RFC 7505 explica que el remitente puede seguir reintentando por mucho tiempo, típicamente una semana, antes de rendirse."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué significa el número de prioridad del MX?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Es la preferencia del registro. La RFC 1035 la define como un número de 16 bits donde los valores menores se prefieren. Según la RFC 5321, quien envía debe intentar primero el MX con el número más bajo y, si hay varios con el mismo número, repartir los intentos entre ellos al azar."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Cuánto tarda en funcionar un registro MX nuevo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Depende del DNS y del proveedor. Google indica que los registros MX nuevos de Google Workspace pueden tardar hasta 72 horas en reconocerse y que, mientras tanto, el correo puede seguir llegando al proveedor anterior."
+      }
+    }
+  ]
+}
+</script>
+
+
+</head>
+<body class="bg-white text-slate-800 antialiased relative min-h-screen flex flex-col">
+<!-- chrome:nav -->
+    <div data-nosnippet>
+    <nav class="fixed w-full z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+
+                <a href="/" class="flex items-center gap-1.5 cursor-pointer">
+                    <img src="/logo.png" alt=""
+                        class="h-8 md:h-9 w-auto object-contain">
+                    <span class="flex items-baseline gap-0.5 leading-none font-bold text-white select-none">
+                        <span class="text-lg md:text-xl">Inbox<span class="text-brand-600">Seguro</span></span>
+                        <sup class="text-brand-600 text-[0.6rem] font-bold relative top-[-0.8em]">TM</sup>
+                    </span>
+                </a>
+
+                <div class="hidden lg:flex items-center text-sm font-medium" style="gap:0.85rem">
+                    <a href="/como-funciona" class="text-slate-300 hover:text-white transition-colors whitespace-nowrap">Cómo funciona</a>
+                    <a href="/plataforma" class="text-slate-300 hover:text-white transition-colors">Plataforma</a>
+                    <a href="/precios" class="text-slate-300 hover:text-white transition-colors">Precios</a>
+                    <a href="/herramientas" class="text-slate-300 hover:text-white transition-colors">Herramientas</a>
+                    <a href="/blog/" class="text-slate-300 hover:text-white transition-colors">Blog</a>
+
+                                        <!-- Dropdown Recursos -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-slate-300 hover:text-white transition-colors focus:outline-none py-2 cursor-pointer">
+                            <span>Recursos</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:rotate-180 text-slate-400 group-hover:text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 mt-1 w-[480px] rounded-xl bg-white border border-slate-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-4 grid grid-cols-2 gap-4">
+                            <!-- Columna 1: Herramientas gratis -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Herramientas gratis</span>
+                                <div class="space-y-1">
+                                    <a href="/domain-checker" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Chequeo de seguridad</span>
+                                    </a>
+                                    <a href="/quien-puede-enviar-correos" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Verificador de remitentes</span>
+                                    </a>
+                                    <a href="/verificar-lista-negra" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Verificador de listas negras</span>
+                                    </a>
+                                    <a href="/inboxscore" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>InboxScore</span>
+                                    </a>
+                                    <a href="/herramientas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Todas las herramientas</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Columna 2: Aprender -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Aprender</span>
+                                <div class="space-y-1">
+                                    <a href="/guias" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guías de configuración</span>
+                                    </a>
+                                    <a href="/glosario/" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Glosario DNS</span>
+                                    </a>
+                                    <a href="/dmarc-para-empresas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guía DMARC para empresas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/contacto" class="text-slate-300 hover:text-white transition-colors">Contacto</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="hidden md:block whitespace-nowrap text-sm font-medium text-slate-300 hover:text-white transition-colors">Acceso Clientes</a>
+                    <a href="/precios"
+                        class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors" data-seo-event="cta_precios">Ver planes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min"
+                        target="_blank" rel="noopener" data-seo-event="cta_demo_calendly"
+                        onclick="if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 md:px-5 md:py-2.5 rounded-lg text-sm font-semibold shadow-lg transition-colors">Agendar demo</a>
+                    <!-- Hamburger -->
+                    <button id="menuBtn" onclick="toggleMobileMenu()"
+                        class="lg:hidden p-2 text-slate-300 hover:text-white cursor-pointer">
+                        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-lg">
+            <div class="px-4 py-4 space-y-1">
+                <a href="/como-funciona" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Cómo funciona</a>
+                <a href="/plataforma" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Plataforma</a>
+                <a href="/precios" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Precios</a>
+                <a href="/herramientas" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Herramientas</a>
+                <a href="/blog/" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Blog</a>
+
+                <!-- Recursos: Aprender (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-blue-500 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Aprender</span>
+                    <a href="/guias" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guías de configuración</a>
+                    <a href="/glosario/" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Glosario DNS</a>
+                    <a href="/dmarc-para-empresas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guía DMARC para empresas</a>
+                </div>
+
+                <!-- Recursos: Herramientas gratis (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-brand-600 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Herramientas gratis</span>
+                    <a href="/domain-checker" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Chequeo de seguridad</a>
+                    <a href="/quien-puede-enviar-correos" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Verificador de remitentes</a>
+                    <a href="/verificar-lista-negra" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Verificador de listas negras</a>
+                    <a href="/inboxscore" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">InboxScore</a>
+                    <a href="/herramientas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Todas las herramientas</a>
+                </div>
+
+                <a href="/contacto" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Contacto</a>
+                <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Acceso Clientes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener" onclick="closeMobileMenu(); if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Agendar demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+    <!-- /chrome:nav -->
+<main class="flex-grow">
+
+<article class="blog-article">
+    <header class="blog-article-hero">
+        <div class="blog-article-hero-inner">
+            <nav class="blog-breadcrumbs blog-breadcrumbs--on-dark" aria-label="Miga de pan">
+                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>Qué es un registro MX y cómo revisarlo
+            </nav>
+            <span class="blog-chip blog-chip--on-dark">Entregabilidad</span>
+            <h1 class="blog-article-h1">Qué es un registro MX y cómo revisarlo</h1>
+            <p class="blog-meta blog-meta--on-dark">
+                <time datetime="2026-11-30" data-updated="2026-11-30">
+                    30 de noviembre de 2026
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>9 min de lectura</span>
+                
+            </p>
+            
+            <div class="blog-listen" data-nosnippet>
+                <p class="blog-listen-label" id="blog-listen-label-que-es-un-registro-mx">
+                    Escuchar este artículo · 10:33
+                </p>
+                <audio
+                    class="blog-listen-audio"
+                    controls
+                    preload="none"
+                    controlslist="nodownload"
+                    aria-labelledby="blog-listen-label-que-es-un-registro-mx"
+                >
+                    <source src="/blog/que-es-un-registro-mx/audio.mp3" type="audio/mpeg">
+                    Tu navegador no admite audio HTML5.
+                </audio>
+            </div>
+            
+        </div>
+    </header>
+
+    <div class="blog-article-body blog-article-body--with-toc">
+        
+        <details class="blog-toc blog-toc--mobile">
+            <summary class="blog-toc-summary">Contenido</summary>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-un-registro-mx">Qué es un registro MX</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-lo-usa-quien-te-envia-un-correo">Cómo lo usa quien te envía un correo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#que-significa-la-prioridad">Qué significa la prioridad</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#recibir-no-es-lo-mismo-que-enviar">Recibir no es lo mismo que enviar</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#errores-frecuentes-en-el-registro-mx">Errores frecuentes en el registro MX</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#quedo-el-mx-del-proveedor-anterior">Quedó el MX del proveedor anterior</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-mx-apunta-a-un-alias-cname">El MX apunta a un alias (CNAME)</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-mx-apunta-a-una-ip">El MX apunta a una IP</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-dominio-no-tiene-mx">El dominio no tiene MX</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-valor-quedo-mal-escrito">El valor quedó mal escrito</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-revisar-el-mx-de-tu-dominio">Cómo revisar el MX de tu dominio</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#antes-de-cambiar-el-mx-en-una-migracion">Antes de cambiar el MX en una migración</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#para-tu-equipo-tecnico">Para tu equipo técnico</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </details>
+        
+
+        <div class="blog-article-main">
+            <div class="blog-prose">
+                
+                <div class="blog-summary" role="note" aria-label="Respuesta corta">
+                    <p><strong>Respuesta corta:</strong> Un registro MX es un registro DNS que indica qué servidores reciben el correo de un dominio y en qué orden intentarlos. Según la RFC 1035, cada MX tiene una preferencia (un número de 16 bits, donde el menor se prefiere) y el nombre de un servidor. Según la RFC 5321, quien te envía un correo busca primero tus MX y, si existen, entrega solo a esos servidores. Si tu empresa dejó de recibir correos después de cambiar de proveedor, revisa que los MX publicados sean los que indica tu proveedor actual y que no queden MX del anterior.</p>
+                </div>
+                
+                <p>Cambiaste de proveedor de correo y, unos días después, un cliente te avisa que sus mensajes rebotan o que nunca recibiste su respuesta. Antes de revisar filtros o buzones, mira el <strong>registro MX</strong> de tu dominio: es lo que usan los demás servidores para saber dónde entregarte el correo.</p>
+<blockquote>
+<p><strong>¿Tienes prisa?</strong> Revisa los MX publicados de tu dominio con el <a href="/mx-lookup">MX Lookup</a>.</p>
+</blockquote>
+<h2  id="que-es-un-registro-mx">Qué es un registro MX</h2>
+<p>Un <strong>registro MX</strong> (<em>Mail Exchanger</em>) es un registro del <strong>DNS</strong>, el sistema que guarda la información pública de tu dominio, que indica qué servidores reciben el correo de ese dominio. Tienes la definición corta en el <a href="/glosario/registro-mx/">glosario: registro MX</a>.</p>
+<p>Según la RFC 1035 (sección 3.3.9), cada registro MX tiene dos partes:</p>
+<ul>
+<li><strong>Preferencia:</strong> un número entero de 16 bits. Los valores menores se prefieren.</li>
+<li><strong>Servidor de intercambio:</strong> el nombre de un servidor dispuesto a recibir correo para el dominio.</li>
+</ul>
+<p>Así se ve un MX de Google Workspace para el dominio de ejemplo <code>ejemplo.cl</code>, con el valor que Google documenta hoy:</p>
+<pre><code>ejemplo.cl.   3600   IN   MX   1 smtp.google.com.
+</code></pre>
+<p>El <code>1</code> es la preferencia y <code>smtp.google.com.</code> es el servidor que recibe. Google aclara que las cuentas que empezaron antes de 2023 pueden tener valores distintos que comienzan con <code>aspmx</code> y que, si el correo funciona, no hace falta cambiarlos: los valores heredados se siguen admitiendo.</p>
+<h2  id="como-lo-usa-quien-te-envia-un-correo">Cómo lo usa quien te envía un correo</h2>
+<p>Cuando alguien escribe a <code>ventas@ejemplo.cl</code>, su servidor hace estos pasos, descritos en la RFC 5321 (sección 5.1):</p>
+<ol>
+<li><strong>Busca los registros MX</strong> de <code>ejemplo.cl</code>.</li>
+<li><strong>Si encuentra uno o más MX</strong>, entrega solo a esos servidores. No debe usar las direcciones del dominio (registros A o AAAA) salvo que lleguen a través de un MX.</li>
+<li><strong>Si no encuentra ningún MX</strong>, trata el dominio como si tuviera un MX implícito con preferencia 0 que apunta al propio dominio.</li>
+<li><strong>Si el dominio no existe</strong>, debe reportarlo como error. <strong>Si hay un error temporal</strong> del DNS, debe dejar el mensaje en cola y reintentar más tarde.</li>
+</ol>
+<p>El nombre de cada servidor MX debe tener al menos un registro de dirección (A o AAAA) con la IP a la que se entrega el mensaje (misma sección).</p>
+<h3  id="que-significa-la-prioridad">Qué significa la prioridad</h3>
+<p>Si tu dominio tiene varios MX, el número decide el orden. La RFC 5321 (sección 5.1) indica que los números menores se prefieren, que el remitente debe poder intentar cada dirección de la lista en orden hasta lograr la entrega y que debería intentar al menos dos. Si dos MX tienen el mismo número y no hay un motivo claro para preferir uno, debe repartir los intentos entre ellos al azar.</p>
+<p>Por ejemplo, con estos dos registros:</p>
+<pre><code>ejemplo.cl.   IN   MX   10 mx1.example.com.
+ejemplo.cl.   IN   MX   20 mx2.example.com.
+</code></pre>
+<p>El remitente intenta primero <code>mx1.example.com</code> y, si no logra entregar, pasa a <code>mx2.example.com</code>.</p>
+<h3  id="recibir-no-es-lo-mismo-que-enviar">Recibir no es lo mismo que enviar</h3>
+<p>El MX solo dice <strong>dónde se recibe</strong> el correo de tu dominio. No dice qué servicios están autorizados a enviar con tu nombre: eso lo publica tu registro SPF. Un MX de Google o Microsoft no demuestra quién envía tus facturas o tus campañas. Para eso revisa <a href="/blog/quien-esta-enviando-correos-con-mi-dominio/">quién está enviando correos con tu dominio</a> o usa el <a href="/quien-puede-enviar-correos">verificador de remitentes</a>.</p>
+<h2  id="errores-frecuentes-en-el-registro-mx">Errores frecuentes en el registro MX</h2>
+<h3  id="quedo-el-mx-del-proveedor-anterior">Quedó el MX del proveedor anterior</h3>
+<p>Es el error típico después de una migración. Google pide quitar cualquier otro registro MX al configurar Google Workspace y advierte que el correo puede no funcionar bien si conservas registros MX antiguos o incorrectos.</p>
+<p>Microsoft indica que, si ya existe un MX del proveedor anterior, debes quitarlo o darle menos prioridad que el MX de Microsoft 365 para que el correo empiece a entregarse en Microsoft 365. Recuerda que, en el MX, menos prioridad significa un número <strong>mayor</strong>.</p>
+<h3  id="el-mx-apunta-a-un-alias-cname">El MX apunta a un alias (CNAME)</h3>
+<p>La RFC 2181 (sección 10.3) dice que el nombre usado en un registro MX no debe ser un alias: debe tener uno o más registros de dirección, y nunca un CNAME. La RFC 5321 (sección 5.1) deja fuera del estándar cualquier MX cuyo nombre devuelva un CNAME.</p>
+<h3  id="el-mx-apunta-a-una-ip">El MX apunta a una IP</h3>
+<p>Según la RFC 5321 (sección 5.1), el valor de un MX debe ser un nombre de dominio, no una dirección IP. La IP va en el registro A o AAAA de ese nombre.</p>
+<h3  id="el-dominio-no-tiene-mx">El dominio no tiene MX</h3>
+<p>Si no hay MX, se aplica la regla del MX implícito y el remitente intenta entregar en las direcciones A o AAAA del propio dominio, que pueden ser las de tu sitio web. La RFC 7505 (sección 1) explica que, si ahí no hay un servidor de correo, el remitente puede reintentar durante mucho tiempo, típicamente una semana, antes de rendirse.</p>
+<p>Si un dominio de tu empresa <strong>no envía ni recibe correo</strong>, por ejemplo uno que solo usas para una página, la RFC 7505 (sección 3) define el <strong>MX nulo</strong>: un único MX con preferencia 0 y un punto como servidor. Así, los intentos de entrega fallan de inmediato:</p>
+<pre><code>ejemplo.cl.   IN   MX   0 .
+</code></pre>
+<blockquote>
+<p><strong>Advertencia:</strong> no publiques un MX nulo en un dominio que usas para recibir o enviar correo. Según la RFC 7505, ese dominio no puede tener ningún otro MX (sección 3); al rechazar correos dirigidos a él, los servidores deberían usar el código <code>556</code> y el código extendido <code>5.1.10</code> (sección 4.1); y si envías con ese dominio, te arriesgas a que rechacen tus correos (sección 4.2).</p>
+</blockquote>
+<h3  id="el-valor-quedo-mal-escrito">El valor quedó mal escrito</h3>
+<p>Cada registrador tiene su formato. Google advierte que algunos piden un punto al final (<code>smtp.google.com.</code>) y otros incluyen la prioridad y el destino en la misma línea (<code>1 smtp.google.com</code>). Sigue el formato que indique el tuyo.</p>
+<h2  id="como-revisar-el-mx-de-tu-dominio">Cómo revisar el MX de tu dominio</h2>
+<ol>
+<li><strong>Consulta los MX publicados.</strong> Escribe tu dominio en el <a href="/mx-lookup">MX Lookup</a>: muestra el nombre y la prioridad de cada MX. Si quieres revisar SPF, DKIM, DMARC y MX juntos, usa el <a href="/domain-checker">chequeo de seguridad del correo</a>.</li>
+<li><strong>Compáralos con los de tu proveedor actual.</strong> Para Google Workspace, el valor es <code>smtp.google.com</code> con prioridad 1. Para Microsoft 365, copia el valor que muestra la página <strong>Agregar registros DNS</strong> del Centro de administración de Microsoft 365; Microsoft indica usar la prioridad más alta disponible, normalmente 0. Para otros proveedores, usa los valores de su documentación.</li>
+<li><strong>Busca MX que sobren.</strong> Si aparece un servidor de tu proveedor anterior, quítalo o, en Microsoft 365, déjalo con menos prioridad, como se explicó arriba.</li>
+<li><strong>Si cambiaste el MX hace poco, espera.</strong> Google indica que los registros MX nuevos pueden tardar hasta 72 horas en reconocerse.</li>
+</ol>
+<p>Si los MX están bien y aun así no recibes correo, revisa con tu proveedor los buzones, las reglas y los filtros. El MX solo resuelve a qué servidor se entrega el mensaje.</p>
+<h2  id="antes-de-cambiar-el-mx-en-una-migracion">Antes de cambiar el MX en una migración</h2>
+<p>Los proveedores recomiendan preparar el cambio para no perder correos:</p>
+<ul>
+<li><strong>Crea primero los buzones.</strong> Google pide crear las cuentas de usuario en Google Workspace antes de cambiar los MX. Microsoft pide agregar usuarios y configurar buzones en Microsoft 365 antes de actualizar el MX, para que el correo siga funcionando sin interrupción.</li>
+<li><strong>Elige un momento de bajo volumen.</strong> Google recomienda cambiar los MX cuando llegue poco correo, por ejemplo de noche o el fin de semana, y avisar a tus contactos clave la fecha del cambio, cómo reenviar un mensaje rebotado y otra vía para temas urgentes.</li>
+<li><strong>Ten en cuenta el correo anterior.</strong> Google advierte que, hasta que los registros nuevos estén activos, los correos se dirigen al proveedor anterior. Microsoft indica que el correo existente se queda en el proveedor anterior, a menos que lo migres.</li>
+</ul>
+<p>Si además envías con otros servicios, como tu sistema de facturación o tu plataforma de campañas, una migración también es buen momento para <a href="/blog/como-verificar-spf-de-tu-dominio/">verificar tu SPF</a> y revisar las guías de <a href="/como-configurar-dkim-dmarc-google-workspace">Google Workspace</a> o <a href="/como-configurar-dkim-dmarc-microsoft-365">Microsoft 365</a> para DKIM y DMARC.</p>
+<h2  id="para-tu-equipo-tecnico">Para tu equipo técnico</h2>
+<p>En Windows, <code>nslookup</code> acepta la opción <code>-type=</code> para pedir un tipo de registro, según la documentación de Microsoft:</p>
+<pre><code>nslookup -type=MX ejemplo.cl
+</code></pre>
+<p>Google sugiere la herramienta <a href="https://toolbox.googleapps.com/apps/dig/#MX/">Dig de la Caja de herramientas para administradores</a> para comprobar si los MX publicados en internet coinciden con los que configuraste. En el campo de nombre, escribe el dominio sin <code>www.</code>.</p>
+<p>Revisa que cada nombre MX tenga registros A o AAAA y no sea un CNAME (RFC 5321, sección 5.1, y RFC 2181, sección 10.3). En Microsoft 365, ten presente que Exchange Online solo admite TTL de menos de 6 horas (21.600 segundos); Microsoft sugiere 3600.</p>
+<h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
+<p>Para el MX, InboxSeguro tiene herramientas gratuitas: el <a href="/mx-lookup">MX Lookup</a> muestra dónde recibe correo tu dominio y el <a href="/domain-checker">chequeo de seguridad del correo</a> revisa SPF, DKIM, DMARC y MX en una sola consulta.</p>
+<p>Para el correo que sale con tu dominio, la plataforma InboxSeguro:</p>
+<ul>
+<li>Te muestra qué sistemas envían correo con tu dominio y te permite asignar un responsable a cada uno.</li>
+<li>Te guía para avanzar con DMARC de <code>p=none</code> a <code>quarantine</code> y <code>reject</code> sin cortar correos legítimos.</li>
+<li>Muestra el estado DNS de SPF, DKIM, DMARC, BIMI, MTA-STS y RUA.</li>
+<li>Detecta posibles suplantaciones de tu dominio.</li>
+<li>Revisa cada hora 6 listas negras y, si apareces, te guía para pedir la salida.</li>
+</ul>
+<p>Para empezar, revisa tus MX gratis con el <a href="/mx-lookup">MX Lookup</a>.</p>
+<h2  id="fuentes">Fuentes</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1035">RFC 1035: Domain Names - Implementation and Specification</a>, sección 3.3.9.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5321">RFC 5321: Simple Mail Transfer Protocol</a>, sección 5.1.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2181">RFC 2181: Clarifications to the DNS Specification</a>, sección 10.3.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7505">RFC 7505: A &ldquo;Null MX&rdquo; No Service Resource Record for Domains That Accept No Mail</a>, secciones 1, 3, 4.1 y 4.2.</li>
+<li><a href="https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace?hl=es-419">Google Workspace: Configura los registros MX para Google Workspace</a>.</li>
+<li><a href="https://knowledge.workspace.google.com/admin/domains/avoid-issues-when-changing-mx-records?hl=es-419">Google Workspace: Evita problemas cuando cambies los registros MX</a>.</li>
+<li><a href="https://learn.microsoft.com/es-es/microsoft-365/admin/get-help-with-domains/create-dns-records-at-any-dns-hosting-provider">Microsoft Learn: Agregar registros DNS para conectar el dominio</a>.</li>
+<li><a href="https://learn.microsoft.com/es-es/windows-server/administration/windows-commands/nslookup">Microsoft Learn: nslookup</a>.</li>
+</ul>
+                
+                <section class="blog-faq" aria-labelledby="preguntas-frecuentes">
+                    <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+                    
+                    <h3>¿Qué pasa si mi dominio no tiene registro MX?</h3>
+                    <p>Según la RFC 5321 (sección 5.1), si no hay registros MX, quien envía trata el dominio como si tuviera un MX implícito con preferencia 0 que apunta al propio dominio, y usa sus registros A o AAAA. Si en esas direcciones no hay un servidor de correo, la RFC 7505 explica que el remitente puede seguir reintentando por mucho tiempo, típicamente una semana, antes de rendirse.</p>
+                    
+                    <h3>¿Qué significa el número de prioridad del MX?</h3>
+                    <p>Es la preferencia del registro. La RFC 1035 la define como un número de 16 bits donde los valores menores se prefieren. Según la RFC 5321, quien envía debe intentar primero el MX con el número más bajo y, si hay varios con el mismo número, repartir los intentos entre ellos al azar.</p>
+                    
+                    <h3>¿Cuánto tarda en funcionar un registro MX nuevo?</h3>
+                    <p>Depende del DNS y del proveedor. Google indica que los registros MX nuevos de Google Workspace pueden tardar hasta 72 horas en reconocerse y que, mientras tanto, el correo puede seguir llegando al proveedor anterior.</p>
+                    
+                </section>
+                
+            </div>
+
+            <aside class="blog-cta" aria-label="Siguiente paso">
+                <h2>Revisa tu dominio gratis</h2>
+                <p>Usa las herramientas gratuitas para ver qué hay publicado en DNS, o agenda una demo si quieres inventario continuo de quién envía con tu dominio.</p>
+                <div class="blog-cta-tools">
+                    <a href="/spf-checker" data-seo-event="cta_spf_checker">Verificador SPF</a>
+                    <a href="/dmarc-checker" data-seo-event="cta_dmarc_checker">Verificador DMARC</a>
+                    <a href="/dkim-checker" data-seo-event="cta_dkim_checker">Verificador DKIM</a>
+                </div>
+                <div class="blog-cta-actions">
+                    <a class="blog-cta-primary" href="/domain-checker" data-seo-event="cta_domain_checker">Diagnóstico completo</a>
+                    <a class="blog-cta-secondary" href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener"
+                       data-seo-event="cta_demo_calendly" onclick="if (typeof gtag==='function') gtag('event','schedule_demo');">Agendar demo</a>
+                </div>
+            </aside>
+        </div>
+
+        
+        <nav class="blog-toc blog-toc--desktop" aria-label="Contenido del artículo">
+            <p class="blog-toc-title">Contenido</p>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-un-registro-mx">Qué es un registro MX</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-lo-usa-quien-te-envia-un-correo">Cómo lo usa quien te envía un correo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#que-significa-la-prioridad">Qué significa la prioridad</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#recibir-no-es-lo-mismo-que-enviar">Recibir no es lo mismo que enviar</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#errores-frecuentes-en-el-registro-mx">Errores frecuentes en el registro MX</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#quedo-el-mx-del-proveedor-anterior">Quedó el MX del proveedor anterior</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-mx-apunta-a-un-alias-cname">El MX apunta a un alias (CNAME)</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-mx-apunta-a-una-ip">El MX apunta a una IP</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-dominio-no-tiene-mx">El dominio no tiene MX</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-valor-quedo-mal-escrito">El valor quedó mal escrito</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-revisar-el-mx-de-tu-dominio">Cómo revisar el MX de tu dominio</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#antes-de-cambiar-el-mx-en-una-migracion">Antes de cambiar el MX en una migración</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#para-tu-equipo-tecnico">Para tu equipo técnico</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </nav>
+        
+    </div>
+</article>
+
+</main>
+<!-- chrome:footer -->
+    <div data-nosnippet>
+    <footer class="bg-slate-950 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+                <!-- Brand & Address -->
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-1.5 mb-4">
+                        <img src="/logo.png" alt="" class="h-6 w-auto grayscale">
+                        <span class="font-bold text-white text-lg tracking-tight">
+                            Inbox<span class="text-blue-400">Seguro</span><sup class="text-[0.5rem] relative top-[-0.6em]">&trade;</sup>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                        Seguridad del correo de tu empresa: control de envíos, inventario con responsables y documento de gobernanza descargable.
+                    </p>
+                    <div class="space-y-2 text-xs text-slate-500 italic">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot w-4"></i>
+                            Santiago, Chile
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Links Quick Access -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16">
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Producto</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/como-funciona" class="hover:text-blue-400 transition-colors font-medium">Cómo funciona</a></li>
+                            <li><a href="/plataforma" class="hover:text-blue-400 transition-colors">Plataforma</a></li>
+                            <li><a href="/dmarc-para-empresas" class="hover:text-blue-400 transition-colors">DMARC para empresas</a></li>
+                            <li><a href="/precios" class="hover:text-blue-400 transition-colors">Precios</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Soluciones</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/seguridad-correo-proveedores" class="hover:text-blue-400 transition-colors">Seguridad para proveedores</a></li>
+                            <li><a href="/informe-higiene-correo-corporativo" class="hover:text-blue-400 transition-colors">Informe de higiene</a></li>
+                            <li><a href="/control-envios-dominio" class="hover:text-blue-400 transition-colors">Control de envíos</a></li>
+                            <li><a href="/suplantacion-correo-empresa" class="hover:text-blue-400 transition-colors">Detener suplantación</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Herramientas gratis</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/herramientas" class="hover:text-blue-400 transition-colors font-semibold">Todas las herramientas</a></li>
+                            <li><a href="/quien-puede-enviar-correos" class="hover:text-blue-400 transition-colors">Verificador de remitentes</a></li>
+                            <li><a href="/domain-checker" class="hover:text-blue-400 transition-colors">Chequeo de seguridad</a></li>
+                            <li><a href="/verificar-lista-negra" class="hover:text-blue-400 transition-colors">Verificador de listas negras</a></li>
+                            <li><a href="/inboxscore" class="hover:text-blue-400 transition-colors">InboxScore</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Compañía</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/blog/" class="hover:text-blue-400 transition-colors">Blog</a></li>
+                            <li><a href="/guias" class="hover:text-blue-400 transition-colors">Guías</a></li>
+                            <li><a href="/glosario/" class="hover:text-blue-400 transition-colors">Glosario</a></li>
+                            <li><a href="/faq" class="hover:text-blue-400 transition-colors">Preguntas Frecuentes</a></li>
+                            <li><a href="/terminos" class="hover:text-blue-400 transition-colors">Términos</a></li>
+                            <li><a href="/privacidad" class="hover:text-blue-400 transition-colors">Privacidad</a></li>
+                            <li><a href="https://www.linkedin.com/company/inboxseguro" target="_blank"
+                                    class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-brands fa-linkedin-in text-xs"></i> LinkedIn de la Empresa
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-xs text-slate-600">
+                    © 2026 InboxSeguro. Todos los derechos reservados. Hecho con precisión en Santiago, Chile.
+                </p>
+                <div class="flex gap-4">
+                    <a href="mailto:contacto@inboxseguro.com" class="text-slate-600 hover:text-white transition-colors">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+    <!-- /chrome:footer -->
+<script>
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+        iconClose.classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+    }
+</script>
+<script src="/analytics-config.js"></script>
+<script src="/analytics-loader.js"></script>
+<script src="/seo-analytics.js" defer></script>
+<script src="/session-cta.js" defer></script>
+</body>
+</html>
