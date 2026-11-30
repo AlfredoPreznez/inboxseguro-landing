@@ -3,24 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis correos llegan a spam: la causa oculta | InboxSeguro</title>
+    <title>Mis correos llegan a spam: qué revisar | InboxSeguro</title>
     <link rel="icon" type="image/png" href="/favicon.png">
-    <meta name="description" content="¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre. Aprende a encontrarlos.">
+    <meta name="description" content="Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra.">
     <link rel="canonical" href="https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="InboxSeguro">
     <meta property="og:locale" content="es_CL">
     <meta property="og:url" content="https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/">
-    <meta property="og:title" content="Mis correos llegan a spam: la causa oculta | InboxSeguro">
-    <meta property="og:description" content="¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre. Aprende a encontrarlos.">
+    <meta property="og:title" content="Mis correos llegan a spam: qué revisar | InboxSeguro">
+    <meta property="og:description" content="Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra.">
     <meta property="og:image" content="https://www.inboxseguro.com/blog/covers/mis-correos-llegan-a-spam.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Mis correos llegan a spam: la causa oculta | InboxSeguro">
-    <meta name="twitter:description" content="¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre. Aprende a encontrarlos.">
+    <meta name="twitter:title" content="Mis correos llegan a spam: qué revisar | InboxSeguro">
+    <meta name="twitter:description" content="Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra.">
     <meta name="twitter:image" content="https://www.inboxseguro.com/blog/covers/mis-correos-llegan-a-spam.png">
     <link rel="alternate" type="application/rss+xml" title="Blog InboxSeguro" href="https://www.inboxseguro.com/blog/feed.xml">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
@@ -31,10 +31,10 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "Mis correos llegan a spam: la causa oculta",
-  "description": "¿Los correos de tu empresa llegan a spam? A veces la causa son servicios que envían con tu dominio sin que nadie los administre. Aprende a encontrarlos.",
+  "headline": "Mis correos llegan a spam: qué revisar",
+  "description": "Si los correos de tu empresa llegan a spam, revisa servicios sin dueño, SPF, DKIM y DMARC, y consulta si tu IP o dominio está en una lista negra.",
   "datePublished": "2026-10-13",
-  "dateModified": "2026-10-13",
+  "dateModified": "2026-11-30",
   "author": {
     "@type": "Organization",
     "name": "InboxSeguro"
@@ -77,7 +77,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Mis correos llegan a spam: la causa oculta",
+      "name": "Mis correos llegan a spam: qué revisar",
       "item": "https://www.inboxseguro.com/blog/mis-correos-llegan-a-spam/"
     }
   ]
@@ -285,16 +285,19 @@
     <header class="blog-article-hero">
         <div class="blog-article-hero-inner">
             <nav class="blog-breadcrumbs blog-breadcrumbs--on-dark" aria-label="Miga de pan">
-                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>Mis correos llegan a spam: la causa oculta
+                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>Mis correos llegan a spam: qué revisar
             </nav>
             <span class="blog-chip blog-chip--on-dark">Entregabilidad</span>
-            <h1 class="blog-article-h1">Mis correos llegan a spam: la causa oculta</h1>
+            <h1 class="blog-article-h1">Mis correos llegan a spam: qué revisar</h1>
             <p class="blog-meta blog-meta--on-dark">
-                <time datetime="2026-10-13" data-updated="2026-10-13">
+                <time datetime="2026-10-13" data-updated="2026-11-30">
                     13 de octubre de 2026
                 </time>
                 <span aria-hidden="true">·</span>
                 <span>3 min de lectura</span>
+                
+                <span aria-hidden="true">·</span>
+                <span>Actualizado <time datetime="2026-11-30">30 de noviembre de 2026</time></span>
                 
             </p>
             
@@ -355,6 +358,9 @@
                 </div>
                 
                 <p>Si los correos de tu empresa terminan en spam, lo primero que se suele revisar es el contenido: palabras &ldquo;sospechosas&rdquo;, demasiados enlaces o imágenes pesadas. Eso influye, pero muchas veces la causa está en otra parte: hay servicios que envían correo con el dominio de la empresa y que nadie configuró ni administra.</p>
+<blockquote>
+<p><strong>¿Quieres descartar una lista negra ahora?</strong> Consulta tu IP o tu dominio con el <a href="/verificar-lista-negra">verificador de listas negras</a>. Revisa Spamcop, Barracuda, PSBL, Mailspike, DroneBL y Backscatterer.</p>
+</blockquote>
 <h2  id="tu-dominio-envia-correo-desde-mas-lugares-de-los-que-crees">Tu dominio envía correo desde más lugares de los que crees</h2>
 <p>Una empresa puede usar Google Workspace o Microsoft 365 para el correo diario, un CRM para ventas, una herramienta de marketing para newsletters, un sistema de facturación, la plataforma de su tienda en línea y una mesa de ayuda. Cada uno manda correos que dicen venir de <code>@ejemplo.cl</code>. Si alguno no está autorizado correctamente, Gmail u Outlook no pueden confirmar que esos mensajes son legítimos, y pueden mandarlos a spam o rechazarlos.</p>
 <h2  id="que-revisan-gmail-y-outlook-antes-de-entregar-un-correo">Qué revisan Gmail y Outlook antes de entregar un correo</h2>
@@ -382,6 +388,7 @@
 <blockquote>
 <p><strong>Advertencia:</strong> pasar a cuarentena o rechazo antes de autorizar todos los servicios legítimos puede mandar a spam o bloquear sus propias facturas, avisos o newsletters.</p>
 </blockquote>
+<p>Si además sospechas de un listado, vuelve a <a href="/verificar-lista-negra">verificar tu IP o tu dominio en listas negras</a>.</p>
 <h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
 <p>InboxSeguro muestra qué sistemas envían correo con el dominio de tu empresa, te permite asignar un responsable a cada uno y guía paso a paso para activar la protección contra la suplantación sin cortar los correos legítimos. Puedes ver los planes en <a href="/precios">precios</a>.</p>
                 
