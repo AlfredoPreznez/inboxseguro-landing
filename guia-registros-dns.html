@@ -40,7 +40,7 @@
       {"@type":"Question","name":"¿Qué es un servidor de nombres (NS)?","acceptedAnswer":{"@type":"Answer","text":"Es el servidor autoritativo que responde las consultas DNS del dominio, incluido dónde está un registro TXT o CNAME. Esta herramienta lee los NS públicos y, cuando el nombre coincide con un patrón conocido, indica el proveedor."}},
       {"@type":"Question","name":"¿Esta herramienta modifica el DNS de mi dominio?","acceptedAnswer":{"@type":"Answer","text":"No. Solo consulta DNS público y muestra una guía. No publica, no borra y no cambia registros."}},
       {"@type":"Question","name":"¿Qué hago si no reconocen mi proveedor?","acceptedAnswer":{"@type":"Answer","text":"Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes buscar el proveedor a mano en esta página."}},
-      {"@type":"Question","name":"¿Qué pasa si reconocen el proveedor pero no hay una guía paso a paso?","acceptedAnswer":{"@type":"Answer","text":"Te indicamos el nombre del proveedor, una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial. No copiamos los pasos de su panel."}},
+      {"@type":"Question","name":"¿Qué pasa si reconocen el proveedor pero no hay una guía paso a paso?","acceptedAnswer":{"@type":"Answer","text":"Si los servidores de nombres coinciden con un proveedor conocido, te mostramos su nombre, una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial. Confirma que es el panel donde se edita la zona. No copiamos los pasos de su panel."}},
       {"@type":"Question","name":"¿Cuánto tarda en verse un registro nuevo?","acceptedAnswer":{"@type":"Answer","text":"Depende del TTL del registro y de lo que indique cada proveedor en su documentación. Algunos publican plazos propios, por ejemplo minutos u horas, y la visibilidad global puede tardar más. Después de publicar, verifica con las herramientas de solo lectura de InboxSeguro."}},
       {"@type":"Question","name":"¿De dónde saco el valor de SPF, DKIM o DMARC?","acceptedAnswer":{"@type":"Answer","text":"El valor lo entrega el servicio que envía el correo (por ejemplo Google Workspace, Microsoft 365 o tu CRM). Esta página no genera esos valores. Usa las guías de configuración por plataforma y, después de publicar, comprueba el resultado en el verificador SPF, DKIM o DMARC."}}
     ]}
@@ -446,7 +446,7 @@
 
                 <article id="guide-generic" class="hidden p-5 rounded-xl border border-slate-200 bg-white">
                     <h3 id="genericTitle" class="font-bold text-slate-900 text-lg mb-3">Proveedor DNS</h3>
-                    <p id="genericIntro" class="text-sm text-slate-600 leading-relaxed mb-3">Tu DNS está en este proveedor. Los registros TXT y CNAME se publican en ese panel.</p>
+                    <p id="genericIntro" class="text-sm text-slate-600 leading-relaxed mb-3">Si los servidores de nombres de tu dominio son de este proveedor, los registros TXT y CNAME suelen publicarse en ese panel; confirma que es donde se edita la zona.</p>
                     <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
                         <li class="leading-relaxed">Entra al panel del proveedor y abre el dominio.</li>
                         <li class="leading-relaxed">Busca la zona DNS, DNS o Zone Editor.</li>
@@ -520,7 +520,7 @@
                     </article>
                     <article class="p-5 rounded-xl border border-slate-200 bg-white">
                         <h3 class="font-bold text-slate-900 mb-2">¿Qué pasa si reconocen el proveedor pero no hay una guía paso a paso?</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Te indicamos el nombre del proveedor, una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial. No copiamos los pasos de su panel.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">Si los servidores de nombres coinciden con un proveedor conocido, te mostramos su nombre, una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial. Confirma que es el panel donde se edita la zona. No copiamos los pasos de su panel.</p>
                     </article>
                     <article class="p-5 rounded-xl border border-slate-200 bg-white">
                         <h3 class="font-bold text-slate-900 mb-2">¿Cuánto tarda en verse un registro nuevo?</h3>
@@ -700,7 +700,7 @@ function fillProviderSelect(preferredId) {
 }
 function fillGenericGuide(provider) {
     document.getElementById('genericTitle').textContent = provider.name;
-    document.getElementById('genericIntro').textContent = 'Tu DNS está en ' + provider.name + '. Los registros TXT y CNAME se publican en ese panel.';
+    document.getElementById('genericIntro').textContent = 'Si los servidores de nombres de tu dominio son de ' + provider.name + ', los registros TXT y CNAME suelen publicarse en ese panel; confirma que es donde se edita la zona.';
     var link = document.getElementById('genericDocsLink');
     link.textContent = 'Cómo agregar registros DNS (documentación de ' + provider.name + ')';
     link.setAttribute('href', provider.docsUrl);
@@ -770,12 +770,8 @@ function applyDetection(detection) {
         summary.textContent = 'No reconocimos el proveedor a partir de los servidores de nombres. Te mostramos los NS para que identifiques el panel, y una guía genérica.';
         badge.textContent = 'No reconocido';
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.unknown;
-    } else if (!detection.fullGuide) {
-        summary.textContent = 'Tu DNS está en ' + detection.providerName + '. Te mostramos una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial.';
-        badge.textContent = detection.providerName;
-        badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.ok;
     } else {
-        summary.textContent = 'El DNS de este dominio apunta a ' + detection.providerName + '. Los registros TXT y CNAME se publican en ese panel.';
+        summary.textContent = 'Detectamos que los servidores de nombres de tu dominio son de ' + detection.providerName + '. Los registros TXT y CNAME suelen publicarse en ese panel; confirma que es donde se edita la zona.';
         badge.textContent = detection.providerName;
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.ok;
     }
