@@ -39,7 +39,8 @@
       {"@type":"Question","name":"¿El registrador y el proveedor DNS son lo mismo?","acceptedAnswer":{"@type":"Answer","text":"No siempre. El registrador es donde compraste el dominio. El proveedor DNS es quien opera los servidores de nombres (NS). Los registros SPF, DKIM y DMARC se publican en el proveedor DNS. Un dominio comprado en un registrador puede tener el DNS en otro servicio."}},
       {"@type":"Question","name":"¿Qué es un servidor de nombres (NS)?","acceptedAnswer":{"@type":"Answer","text":"Es el servidor autoritativo que responde las consultas DNS del dominio, incluido dónde está un registro TXT o CNAME. Esta herramienta lee los NS públicos y, cuando el nombre coincide con un patrón conocido, indica el proveedor."}},
       {"@type":"Question","name":"¿Esta herramienta modifica el DNS de mi dominio?","acceptedAnswer":{"@type":"Answer","text":"No. Solo consulta DNS público y muestra una guía. No publica, no borra y no cambia registros."}},
-      {"@type":"Question","name":"¿Qué hago si no reconocen mi proveedor?","acceptedAnswer":{"@type":"Answer","text":"Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes elegir el proveedor a mano en esta página."}},
+      {"@type":"Question","name":"¿Qué hago si no reconocen mi proveedor?","acceptedAnswer":{"@type":"Answer","text":"Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes buscar el proveedor a mano en esta página."}},
+      {"@type":"Question","name":"¿Qué pasa si reconocen el proveedor pero no hay una guía paso a paso?","acceptedAnswer":{"@type":"Answer","text":"Te indicamos el nombre del proveedor, una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial. No copiamos los pasos de su panel."}},
       {"@type":"Question","name":"¿Cuánto tarda en verse un registro nuevo?","acceptedAnswer":{"@type":"Answer","text":"Depende del TTL del registro y de lo que indique cada proveedor en su documentación. Algunos publican plazos propios, por ejemplo minutos u horas, y la visibilidad global puede tardar más. Después de publicar, verifica con las herramientas de solo lectura de InboxSeguro."}},
       {"@type":"Question","name":"¿De dónde saco el valor de SPF, DKIM o DMARC?","acceptedAnswer":{"@type":"Answer","text":"El valor lo entrega el servicio que envía el correo (por ejemplo Google Workspace, Microsoft 365 o tu CRM). Esta página no genera esos valores. Usa las guías de configuración por plataforma y, después de publicar, comprueba el resultado en el verificador SPF, DKIM o DMARC."}}
     ]}
@@ -236,7 +237,9 @@
                 </div>
             </div>
             <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 md:p-8 shadow-2xl text-left">
-                <label for="proveedorSelect" class="block text-sm font-bold text-white mb-3">O elige el proveedor a mano</label>
+                <label for="proveedorFilter" class="block text-sm font-bold text-white mb-3">O busca y elige el proveedor a mano</label>
+                <input type="search" id="proveedorFilter" autocomplete="off" spellcheck="false" placeholder="Buscar proveedor, por ejemplo IONOS" class="w-full px-5 py-4 rounded-xl bg-slate-900/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm mb-3">
+                <label for="proveedorSelect" class="sr-only">Proveedor DNS</label>
                 <select id="proveedorSelect" class="w-full px-5 py-4 rounded-xl bg-slate-900/50 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm">
                     <option value="">Selecciona un proveedor</option>
                     <option value="cloudflare">Cloudflare</option>
@@ -441,6 +444,18 @@
                     <p class="text-sm mb-1"><a href="https://docs.cpanel.net/cpanel/domains/zone-editor/" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Zone Editor (documentación de cPanel)</a></p>
                 </article>
 
+                <article id="guide-generic" class="hidden p-5 rounded-xl border border-slate-200 bg-white">
+                    <h3 id="genericTitle" class="font-bold text-slate-900 text-lg mb-3">Proveedor DNS</h3>
+                    <p id="genericIntro" class="text-sm text-slate-600 leading-relaxed mb-3">Tu DNS está en este proveedor. Los registros TXT y CNAME se publican en ese panel.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Entra al panel del proveedor y abre el dominio.</li>
+                        <li class="leading-relaxed">Busca la zona DNS, DNS o Zone Editor.</li>
+                        <li class="leading-relaxed">Agrega un registro TXT o CNAME con el host y el valor que te entregó tu servicio de correo.</li>
+                        <li class="leading-relaxed">Si el panel añade solo el dominio al host, no lo escribas otra vez (evita _dmarc.ejemplo.cl.ejemplo.cl).</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Consulta la documentación oficial para los detalles de su panel. Esta página no copia esos pasos.</p>
+                    <p class="text-sm mb-1"><a id="genericDocsLink" href="#" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Documentación oficial</a></p>
+                </article>
                 <article id="guide-unknown" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="unknown">
                     <h3 class="font-bold text-slate-900 text-lg mb-3">No reconocimos el proveedor</h3>
                     <p class="text-sm text-slate-600 leading-relaxed mb-3">Los registros se publican en el servicio que aparece en los servidores de nombres, que puede no ser la empresa donde compraste el dominio.</p>
@@ -501,7 +516,11 @@
                     </article>
                     <article class="p-5 rounded-xl border border-slate-200 bg-white">
                         <h3 class="font-bold text-slate-900 mb-2">¿Qué hago si no reconocen mi proveedor?</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes elegir el proveedor a mano en esta página.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes buscar el proveedor a mano en esta página.</p>
+                    </article>
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿Qué pasa si reconocen el proveedor pero no hay una guía paso a paso?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Te indicamos el nombre del proveedor, una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial. No copiamos los pasos de su panel.</p>
                     </article>
                     <article class="p-5 rounded-xl border border-slate-200 bg-white">
                         <h3 class="font-bold text-slate-900 mb-2">¿Cuánto tarda en verse un registro nuevo?</h3>
@@ -603,7 +622,7 @@
     </div>
     <!-- /chrome:footer -->
 <script src="/dns-utils.js?v=1.0.3"></script>
-<script src="/dns-providers.js?v=1"></script>
+<script src="/dns-providers.js?v=2"></script>
 <script src="/notify.js?v=3"></script>
     <script src="/tool-lead.js?v=2"></script>
 <script>
@@ -635,9 +654,61 @@ function setNote(text) {
     note.textContent = text;
     note.classList.remove('hidden');
 }
+function providerSelectOptions(filterText) {
+    var api = window.InboxSeguroDnsProviders;
+    var filter = (filterText || '').trim().toLowerCase();
+    var list = api.selectableProviders();
+    var full = [];
+    var extra = [];
+    var tail = [];
+    list.forEach(function (provider) {
+        if (provider.id === 'cpanel' || provider.id === 'unknown') tail.push(provider);
+        else if (provider.fullGuide) full.push(provider);
+        else extra.push(provider);
+    });
+    extra.sort(function (a, b) {
+        return a.name.localeCompare(b.name, 'es');
+    });
+    return full.concat(extra, tail).filter(function (provider) {
+        if (!filter) return true;
+        return provider.name.toLowerCase().indexOf(filter) !== -1 || provider.id.indexOf(filter) !== -1;
+    });
+}
+function fillProviderSelect(preferredId) {
+    var select = document.getElementById('proveedorSelect');
+    var filterEl = document.getElementById('proveedorFilter');
+    var filter = filterEl ? filterEl.value : '';
+    var current = preferredId || select.value || '';
+    var options = providerSelectOptions(filter);
+    var seen = {};
+    options.forEach(function (provider) { seen[provider.id] = true; });
+    if (current && !seen[current] && window.InboxSeguroDnsProviders.getProvider(current)) {
+        options.push(window.InboxSeguroDnsProviders.getProvider(current));
+    }
+    clearChildren(select);
+    var first = document.createElement('option');
+    first.value = '';
+    first.textContent = 'Selecciona un proveedor';
+    select.appendChild(first);
+    options.forEach(function (provider) {
+        var opt = document.createElement('option');
+        opt.value = provider.id;
+        opt.textContent = provider.name;
+        select.appendChild(opt);
+    });
+    if (current && window.InboxSeguroDnsProviders.getProvider(current)) select.value = current;
+}
+function fillGenericGuide(provider) {
+    document.getElementById('genericTitle').textContent = provider.name;
+    document.getElementById('genericIntro').textContent = 'Tu DNS está en ' + provider.name + '. Los registros TXT y CNAME se publican en ese panel.';
+    var link = document.getElementById('genericDocsLink');
+    link.textContent = 'Cómo agregar registros DNS (documentación de ' + provider.name + ')';
+    link.setAttribute('href', provider.docsUrl);
+}
 function showGuide(providerId) {
     var panel = document.getElementById('guidePanel');
     var guides = document.querySelectorAll('article[data-provider]');
+    var generic = document.getElementById('guide-generic');
     var id = providerId || '';
     var found = false;
     guides.forEach(function (el) {
@@ -645,23 +716,30 @@ function showGuide(providerId) {
         el.classList.toggle('hidden', !match);
         if (match) found = true;
     });
+    if (generic) generic.classList.add('hidden');
     if (!id) {
         panel.classList.add('hidden');
         document.getElementById('ctaPlatform').classList.add('hidden');
         document.getElementById('ctaVerifyOnly').classList.add('hidden');
         return;
     }
+    var provider = window.InboxSeguroDnsProviders.getProvider(id);
+    if (!found && provider && provider.docsUrl && !provider.fullGuide) {
+        fillGenericGuide(provider);
+        if (generic) generic.classList.remove('hidden');
+        found = true;
+    }
     if (!found) {
         id = 'unknown';
+        provider = window.InboxSeguroDnsProviders.getProvider('unknown');
         document.getElementById('guide-unknown').classList.remove('hidden');
     }
     panel.classList.remove('hidden');
-    var provider = window.InboxSeguroDnsProviders.getProvider(id) || window.InboxSeguroDnsProviders.getProvider('unknown');
+    provider = provider || window.InboxSeguroDnsProviders.getProvider('unknown');
     var showPlatform = !!provider.platformGuided;
     document.getElementById('ctaPlatform').classList.toggle('hidden', !showPlatform);
     document.getElementById('ctaVerifyOnly').classList.toggle('hidden', showPlatform);
-    var select = document.getElementById('proveedorSelect');
-    if (select.value !== id) select.value = id;
+    fillProviderSelect(id);
     var domain = (document.getElementById('dominioInput').value || '').trim().toLowerCase();
     ['ctaPlatformChecker', 'ctaVerifyChecker', 'ctaVerifyScore'].forEach(function (linkId) {
         var a = document.getElementById(linkId);
@@ -692,6 +770,10 @@ function applyDetection(detection) {
         summary.textContent = 'No reconocimos el proveedor a partir de los servidores de nombres. Te mostramos los NS para que identifiques el panel, y una guía genérica.';
         badge.textContent = 'No reconocido';
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.unknown;
+    } else if (!detection.fullGuide) {
+        summary.textContent = 'Tu DNS está en ' + detection.providerName + '. Te mostramos una guía genérica para agregar un TXT o un CNAME, y el enlace a su documentación oficial.';
+        badge.textContent = detection.providerName;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.ok;
     } else {
         summary.textContent = 'El DNS de este dominio apunta a ' + detection.providerName + '. Los registros TXT y CNAME se publican en ese panel.';
         badge.textContent = detection.providerName;
@@ -780,6 +862,10 @@ document.getElementById('proveedorSelect').addEventListener('change', function (
     }
     showGuide(id);
 });
+document.getElementById('proveedorFilter').addEventListener('input', function () {
+    fillProviderSelect(document.getElementById('proveedorSelect').value);
+});
+fillProviderSelect('');
 function toggleMobileMenu() {
     document.getElementById('mobileMenu').classList.toggle('hidden');
     document.getElementById('menuIconOpen').classList.toggle('hidden');
