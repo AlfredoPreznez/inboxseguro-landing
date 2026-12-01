@@ -459,6 +459,7 @@ ejemplo.cl.   IN   MX   20 mx2.example.com.
 </code></pre>
 <p>Google sugiere la herramienta <a href="https://toolbox.googleapps.com/apps/dig/#MX/">Dig de la Caja de herramientas para administradores</a> para comprobar si los MX publicados en internet coinciden con los que configuraste. En el campo de nombre, escribe el dominio sin <code>www.</code>.</p>
 <p>Revisa que cada nombre MX tenga registros A o AAAA y no sea un CNAME (RFC 5321, sección 5.1, y RFC 2181, sección 10.3). En Microsoft 365, ten presente que Exchange Online solo admite TTL de menos de 6 horas (21.600 segundos); Microsoft sugiere 3600.</p>
+<p>Si no sabes en qué panel publicar el registro, la <a href="/guia-registros-dns">guía de registros DNS</a> consulta los servidores de nombres y te indica el proveedor.</p>
 <h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
 <p>Para el MX, InboxSeguro tiene herramientas gratuitas: el <a href="/mx-lookup">MX Lookup</a> muestra dónde recibe correo tu dominio y el <a href="/domain-checker">chequeo de seguridad del correo</a> revisa SPF, DKIM, DMARC y MX en una sola consulta.</p>
 <p>Para el correo que sale con tu dominio, la plataforma InboxSeguro:</p>

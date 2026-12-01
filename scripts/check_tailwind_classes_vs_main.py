@@ -24,6 +24,7 @@ TARGETS = [
     "dkim-checker.html",
     "domain-checker.html",
     "mx-lookup.html",
+    "guia-registros-dns.html",
     "verificar-lista-negra.html",
     "quien-puede-enviar-correos.html",
     "inboxscore.html",

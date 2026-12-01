@@ -93,6 +93,8 @@ Revisa también el resto de la autenticación con el [verificador de dominio](/d
 
 Google [pide a todos los remitentes](https://support.google.com/a/answer/81126) configurar SPF o DKIM, y a quienes envían más de 5.000 mensajes diarios a cuentas Gmail les exige SPF, DKIM y DMARC. [Yahoo](https://senders.yahooinc.com/best-practices/) y [Microsoft para Outlook.com](https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730) tienen requisitos similares para remitentes de alto volumen.
 
+Si no sabes en qué panel publicar el registro, la [guía de registros DNS](/guia-registros-dns) consulta los servidores de nombres y te indica el proveedor.
+
 ## Cómo ayuda InboxSeguro
 
 InboxSeguro arma un inventario de los sistemas que envían correo con tu dominio a partir de los reportes DMARC, identificándolos por PTR, ASN y firma DKIM, y te permite asignar un responsable y un estado a cada uno. También muestra el estado de SPF, DKIM, DMARC, BIMI, MTA-STS y RUA, y te avisa cuando aparece un remitente nuevo. Si necesitas corregir un registro, la configuración DNS guiada con asistente de IA te acompaña paso a paso. Puedes ver [cómo funciona InboxSeguro](/como-funciona) y seguir comprobando selectores con el [verificador DKIM](/dkim-checker).
