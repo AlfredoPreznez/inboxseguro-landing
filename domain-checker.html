@@ -319,6 +319,7 @@
                             <span id="badge-dmarc"
                                 class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"></span>
                         </div>
+                        <div id="reports-dmarc" class="hidden mt-2 p-3 rounded-lg bg-white/5 border border-white/5"></div>
                         <div id="row-dkim"
                             class="flex items-center gap-4 p-3 rounded-lg bg-white/5 border border-white/5">
                             <div id="icon-dkim"
@@ -364,7 +365,7 @@
                     <p class="text-slate-600 text-sm leading-relaxed mb-4">Consulta cuatro datos públicos. Si una consulta falla, el estado es No verificable: no rellenamos el hueco con una suposición.</p>
                     <div class="grid sm:grid-cols-2 gap-4">
                         <article class="p-4 bg-slate-50 border border-slate-200 rounded-xl"><h3 class="font-bold text-slate-900 text-sm mb-2">SPF</h3><p class="text-slate-600 text-sm leading-relaxed">Si el dominio publica quién podría estar autorizado para enviar, y si ese registro cierra con ~all o -all.</p></article>
-                        <article class="p-4 bg-slate-50 border border-slate-200 rounded-xl"><h3 class="font-bold text-slate-900 text-sm mb-2">DMARC</h3><p class="text-slate-600 text-sm leading-relaxed">Si existe una política y cuál es: p=none, p=quarantine o p=reject. No recomendamos pasar a reject desde aquí.</p></article>
+                        <article class="p-4 bg-slate-50 border border-slate-200 rounded-xl"><h3 class="font-bold text-slate-900 text-sm mb-2">DMARC</h3><p class="text-slate-600 text-sm leading-relaxed">Si existe una política y cuál es: p=none, p=quarantine o p=reject, y a qué direcciones se piden los informes rua y, si existen, ruf. No recomendamos pasar a reject desde aquí.</p></article>
                         <article class="p-4 bg-slate-50 border border-slate-200 rounded-xl"><h3 class="font-bold text-slate-900 text-sm mb-2">DKIM</h3><p class="text-slate-600 text-sm leading-relaxed">Si aparece una clave en selectores habituales. No encontrarlos no demuestra que DKIM falte.</p></article>
                         <article class="p-4 bg-slate-50 border border-slate-200 rounded-xl"><h3 class="font-bold text-slate-900 text-sm mb-2">MX</h3><p class="text-slate-600 text-sm leading-relaxed">Dónde recibe correo el dominio y, si el host es reconocible, el proveedor. No es una autorización de envío.</p></article>
                     </div>
@@ -493,7 +494,7 @@
     <!-- /chrome:footer -->
 
     <script src="/dns-utils.js?v=1.0.2"></script>
-    <script src="/email-security-check.js?v=1"></script>
+    <script src="/email-security-check.js?v=2"></script>
     <script src="/notify.js?v=3"></script>
     <script src="/tool-lead.js?v=2"></script>
     <script>
@@ -527,6 +528,7 @@
             btn.disabled = true;
             btn.innerText = 'Analizando...';
             resultsDiv.classList.add('hidden');
+            if (window.InboxSeguroEmailSecurity) window.InboxSeguroEmailSecurity.renderReportDestinations(document.getElementById('reports-dmarc'), null);
             loadingDiv.classList.remove('hidden');
 
             try {
@@ -549,6 +551,18 @@
                 setResult('dmarc', dmarcResult);
                 setResult('dkim', dkimResult);
                 setResult('mx', mxResult);
+                var reportsBox = document.getElementById('reports-dmarc');
+                if (dmarcResult.canShowReports) {
+                    var reports = await security.enrichDmarcReports(dominio, dmarcResult, function (name) {
+                        return fetchDNS(name, 'TXT').then(function (data) {
+                            if (!security.dnsQuerySucceeded(data)) return null;
+                            return extractTXT(data);
+                        }).catch(function () { return null; });
+                    });
+                    security.renderReportDestinations(reportsBox, reports);
+                } else {
+                    security.renderReportDestinations(reportsBox, null);
+                }
                 document.getElementById('diagDomain').textContent = dominio;
 
                 const states = [spfResult, dmarcResult, dkimResult, mxResult];

@@ -260,7 +260,7 @@
 
             <h1 class="text-3xl md:text-5xl font-bold text-white mb-4">Verifica la política DMARC de tu dominio</h1>
             <p class="text-lg text-slate-400 mb-10 max-w-xl mx-auto">
-                Verifica ahora la política publicada: none, quarantine o reject. Quarantine puede ir a spam; reject no se entrega.
+                Verifica ahora la política publicada: none, quarantine o reject. También muestra a qué direcciones se piden los informes rua y, si existen, ruf. Quarantine puede ir a spam; reject no se entrega.
             </p>
 
             <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 md:p-8 shadow-2xl mb-12">
@@ -305,6 +305,7 @@
                             <span id="badge-dmarc"
                                 class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"></span>
                         </div>
+                        <div id="reports-dmarc" class="hidden mt-2 p-4 rounded-lg bg-white/5 border border-white/5"></div>
                     </div>
 
                     <!-- SEO/UX CTA Box leading to domain-checker -->
@@ -447,7 +448,7 @@
 
                 <div class="border-t border-slate-200 pt-6">
                     <h2 class="text-2xl font-bold text-slate-900 mb-3">Verificar DMARC en contexto</h2>
-                    <p class="text-slate-600 text-sm leading-relaxed mb-4">Este verificador solo lee la política publicada (none, quarantine o reject). El <a href="/domain-checker" data-seo-event="cta_related_tool" class="text-brand-600 hover:underline">Chequeo de seguridad del correo</a> la muestra junto a SPF, DKIM y MX. Para la ruta en empresas, ve la <a href="/dmarc-para-empresas" class="text-brand-600 hover:underline">guía DMARC de none a reject</a>. Para entender el protocolo y activarlo por etapas, lee <a href="/blog/que-es-dmarc-como-activarlo/" class="text-brand-600 hover:underline">qué es DMARC y cómo activarlo</a>.</p>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">Este verificador lee la política publicada (none, quarantine o reject) y muestra todos los destinos rua y, si existen, ruf. El <a href="/domain-checker" data-seo-event="cta_related_tool" class="text-brand-600 hover:underline">Chequeo de seguridad del correo</a> la muestra junto a SPF, DKIM y MX. Para la ruta en empresas, ve la <a href="/dmarc-para-empresas" class="text-brand-600 hover:underline">guía DMARC de none a reject</a>. Para entender el protocolo y activarlo por etapas, lee <a href="/blog/que-es-dmarc-como-activarlo/" class="text-brand-600 hover:underline">qué es DMARC y cómo activarlo</a>.</p>
                     <h2 class="text-2xl font-bold text-slate-900 mb-4">Preguntas Frecuentes (FAQ) sobre el Verificador DMARC</h2>
                     <div class="space-y-4">
                         <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
@@ -571,6 +572,7 @@
     <!-- /chrome:footer -->
 
     <script src="/dns-utils.js?v=1.0.2"></script>
+    <script src="/email-security-check.js?v=2"></script>
     <script src="/notify.js?v=3"></script>
     <script src="/tool-lead.js?v=2"></script>
     <script>
@@ -586,22 +588,36 @@
             btn.disabled = true;
             btn.innerText = 'Analizando...';
             resultsDiv.classList.add('hidden');
+            if (window.InboxSeguroEmailSecurity) window.InboxSeguroEmailSecurity.renderReportDestinations(document.getElementById('reports-dmarc'), null);
             loadingDiv.classList.remove('hidden');
 
             try {
+                const security = window.InboxSeguroEmailSecurity;
                 const dmarcData = await fetchDNS('_dmarc.' + dominio, 'TXT');
-                const queryOk = !!(dmarcData && (dmarcData.Status === 0 || dmarcData.Status === 3));
                 const dmarcRecords = extractTXT(dmarcData);
-                const dmarcRecord = dmarcRecords.find(r => r.toLowerCase().startsWith('v=dmarc1'));
-                const dmarcResult = analyzeDmarc(dmarcRecord, queryOk);
+                const dmarcResult = security.analyzeDmarcFromTxt(dmarcRecords, security.dnsQuerySucceeded(dmarcData));
 
                 setResult('dmarc', dmarcResult);
+                var reportsBox = document.getElementById('reports-dmarc');
+                if (dmarcResult.canShowReports) {
+                    var reports = await security.enrichDmarcReports(dominio, dmarcResult, function (name) {
+                        return fetchDNS(name, 'TXT').then(function (data) {
+                            if (!security.dnsQuerySucceeded(data)) return null;
+                            return extractTXT(data);
+                        }).catch(function () { return null; });
+                    });
+                    security.renderReportDestinations(reportsBox, reports);
+                } else {
+                    security.renderReportDestinations(reportsBox, null);
+                }
                 document.getElementById('diagDomain').textContent = dominio;
 
                 const scoreEl = document.getElementById('diagScore');
                 const scoreStyles = {
                     ok: ['Correcto', 'bg-emerald-500/20 text-emerald-400'],
+                    attention: ['Requiere atención', 'bg-amber-500/20 text-amber-400'],
                     warn: ['Requiere atención', 'bg-amber-500/20 text-amber-400'],
+                    missing: ['No detectado', 'bg-slate-500/20 text-slate-300'],
                     unknown: ['No verificable', 'bg-slate-500/20 text-slate-300']
                 };
                 const scoreStyle = scoreStyles[dmarcResult.status] || ['No detectado', 'bg-slate-500/20 text-slate-300'];
@@ -638,22 +654,6 @@
             }
         }
 
-        function analyzeDmarc(record, queryOk) {
-            if (!queryOk) return { status: 'unknown', label: 'No verificable', text: 'No pudimos consultar el registro DMARC, así que no afirmamos si existe.' };
-            if (!record) return { status: 'fail', label: 'No detectado', text: 'No hay un registro DMARC. El dominio no publica una política para el correo que no supera la autenticación.' };
-            const policyMatch = record.match(/(?:^|;)\s*p\s*=\s*([^;\s]+)/i);
-            if (!policyMatch) return { status: 'unknown', label: 'No verificable', text: 'Hay un TXT DMARC, pero no publica una política p= legible.' };
-            const policy = policyMatch[1].toLowerCase();
-            if (policy === 'none') {
-                return { status: 'warn', label: 'Requiere atención', text: 'p=none: la política publicada pide monitoreo. No ordena cuarentena ni rechazo.' };
-            } else if (policy === 'quarantine') {
-                return { status: 'ok', label: 'Correcto', text: 'p=quarantine: la política publicada pide aislar el correo que no supera la autenticación.' };
-            } else if (policy === 'reject') {
-                return { status: 'ok', label: 'Correcto', text: 'p=reject: la política publicada pide rechazar el correo que no supera la autenticación, en los receptores que la respetan.' };
-            }
-            return { status: 'unknown', label: 'No verificable', text: 'La política p= publicada no es none, quarantine ni reject.' };
-        }
-
         function setResult(key, result) {
             const icon = document.getElementById('icon-' + key);
             const txt = document.getElementById('txt-' + key);
@@ -663,7 +663,7 @@
                 icon.className = 'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-emerald-500/20';
                 badge.textContent = result.label;
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 bg-emerald-500/20 text-emerald-400';
-            } else if (result.status === 'warn') {
+            } else if (result.status === 'warn' || result.status === 'attention') {
                 icon.innerHTML = '<i class="fa-solid fa-exclamation text-xs text-amber-400"></i>';
                 icon.className = 'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/20';
                 badge.textContent = result.label;
