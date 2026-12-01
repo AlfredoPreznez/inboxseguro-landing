@@ -35,7 +35,7 @@ Las herramientas de verificación son gratis. La plataforma InboxSeguro no es gr
 - [DMARC Checker](https://www.inboxseguro.com/dmarc-checker): lee la política publicada (none, quarantine, reject) y guía si pasaste a reject y dejó de llegar correo legítimo.
 - [DKIM Checker](https://www.inboxseguro.com/dkim-checker): verifica un selector DKIM o busca selectores habituales en DNS.
 - [MX Lookup](https://www.inboxseguro.com/mx-lookup): consulta MX públicos (hostname y prioridad) para revisar recepción de correo; no diagnostica envío ni buzones.
-- [Guía de registros DNS](https://www.inboxseguro.com/guia-registros-dns): consulta los servidores de nombres, indica el proveedor DNS y muestra cómo agregar un TXT o CNAME según documentación oficial; solo lectura.
+- [Guía de registros DNS](https://www.inboxseguro.com/guia-registros-dns): consulta los servidores de nombres, indica el proveedor DNS y muestra cómo agregar un TXT o CNAME según documentación oficial. Si el proveedor se reconoce pero no tiene ficha completa, indica su nombre, una guía genérica y el enlace oficial; solo lectura.
 - [Domain Checker](https://www.inboxseguro.com/domain-checker): revisa en una consulta SPF, DKIM, DMARC y MX (foto DNS del momento).
 - [InboxScore](https://www.inboxseguro.com/inboxscore): puntaje 0–100 según SPF, DKIM, DMARC y listas negras, con desglose.
 - [Verificador de remitentes](https://www.inboxseguro.com/quien-puede-enviar-correos): estima qué servicios podrían estar autorizados a enviar con tu dominio.
