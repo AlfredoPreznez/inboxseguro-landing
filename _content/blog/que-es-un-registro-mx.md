@@ -132,6 +132,8 @@ Google sugiere la herramienta [Dig de la Caja de herramientas para administrador
 
 Revisa que cada nombre MX tenga registros A o AAAA y no sea un CNAME (RFC 5321, sección 5.1, y RFC 2181, sección 10.3). En Microsoft 365, ten presente que Exchange Online solo admite TTL de menos de 6 horas (21.600 segundos); Microsoft sugiere 3600.
 
+Si no sabes en qué panel publicar el registro, la [guía de registros DNS](/guia-registros-dns) consulta los servidores de nombres y te indica el proveedor.
+
 ## Cómo ayuda InboxSeguro
 
 Para el MX, InboxSeguro tiene herramientas gratuitas: el [MX Lookup](/mx-lookup) muestra dónde recibe correo tu dominio y el [chequeo de seguridad del correo](/domain-checker) revisa SPF, DKIM, DMARC y MX en una sola consulta.

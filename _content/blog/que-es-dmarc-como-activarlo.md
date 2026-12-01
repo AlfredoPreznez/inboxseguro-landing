@@ -93,6 +93,8 @@ Si tus correos ya llegan a spam, revisa primero [por qué tus correos llegan a s
 - Alineación (3.1, 3.1.1): relajada por defecto con `adkim`/`aspf=r`; `d=example.com` alinea con `news.example.com` en relajado, no en estricto (`s`). Evita `s` sin necesidad.
 - Varios registros DMARC: el descubrimiento de la política termina (6.6.3, paso 5).
 
+Si no sabes en qué panel publicar el registro, la [guía de registros DNS](/guia-registros-dns) consulta los servidores de nombres y te indica el proveedor.
+
 ## Cómo ayuda InboxSeguro
 
 InboxSeguro te muestra qué sistemas envían correo con tu dominio, te permite asignar un responsable a cada uno y te guía para activar la protección contra suplantación sin cortar correos legítimos.

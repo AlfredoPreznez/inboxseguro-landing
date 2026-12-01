@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dónde publicar los registros DNS de tu dominio | InboxSeguro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="description" content="Herramienta gratis: consulta los servidores de nombres, te indica el proveedor DNS y te muestra cómo agregar TXT o CNAME (SPF, DKIM, DMARC) según la documentación oficial.">
+    <link rel="canonical" href="https://www.inboxseguro.com/guia-registros-dns">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="InboxSeguro">
+    <meta property="og:locale" content="es_419">
+    <meta property="og:url" content="https://www.inboxseguro.com/guia-registros-dns">
+    <meta property="og:title" content="Dónde publicar los registros DNS de tu dominio | InboxSeguro">
+    <meta property="og:description" content="Herramienta gratis: consulta los servidores de nombres, te indica el proveedor DNS y te muestra cómo agregar TXT o CNAME (SPF, DKIM, DMARC) según la documentación oficial.">
+    <meta property="og:image" content="https://www.inboxseguro.com/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Dónde publicar los registros DNS de tu dominio | InboxSeguro">
+    <meta name="twitter:description" content="Herramienta gratis: consulta los servidores de nombres, te indica el proveedor DNS y te muestra cómo agregar TXT o CNAME (SPF, DKIM, DMARC) según la documentación oficial.">
+    <meta name="twitter:image" content="https://www.inboxseguro.com/og-image.png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
+    <link rel="stylesheet" href="/styles.css?v=1.0.8">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Guía de registros DNS","url":"https://www.inboxseguro.com/guia-registros-dns","applicationCategory":"SecurityApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Consulta los servidores de nombres públicos, indica el proveedor DNS y muestra cómo agregar registros TXT o CNAME según documentación oficial. No modifica el DNS."}
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Inicio","item":"https://www.inboxseguro.com/"},
+      {"@type":"ListItem","position":2,"name":"Herramientas","item":"https://www.inboxseguro.com/herramientas"},
+      {"@type":"ListItem","position":3,"name":"Guía de registros DNS","item":"https://www.inboxseguro.com/guia-registros-dns"}
+    ]}
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+      {"@type":"Question","name":"¿El registrador y el proveedor DNS son lo mismo?","acceptedAnswer":{"@type":"Answer","text":"No siempre. El registrador es donde compraste el dominio. El proveedor DNS es quien opera los servidores de nombres (NS). Los registros SPF, DKIM y DMARC se publican en el proveedor DNS. Un dominio comprado en un registrador puede tener el DNS en otro servicio."}},
+      {"@type":"Question","name":"¿Qué es un servidor de nombres (NS)?","acceptedAnswer":{"@type":"Answer","text":"Es el servidor autoritativo que responde las consultas DNS del dominio, incluido dónde está un registro TXT o CNAME. Esta herramienta lee los NS públicos y, cuando el nombre coincide con un patrón conocido, indica el proveedor."}},
+      {"@type":"Question","name":"¿Esta herramienta modifica el DNS de mi dominio?","acceptedAnswer":{"@type":"Answer","text":"No. Solo consulta DNS público y muestra una guía. No publica, no borra y no cambia registros."}},
+      {"@type":"Question","name":"¿Qué hago si no reconocen mi proveedor?","acceptedAnswer":{"@type":"Answer","text":"Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes elegir el proveedor a mano en esta página."}},
+      {"@type":"Question","name":"¿Cuánto tarda en verse un registro nuevo?","acceptedAnswer":{"@type":"Answer","text":"Depende del TTL del registro y de lo que indique cada proveedor en su documentación. Algunos publican plazos propios, por ejemplo minutos u horas, y la visibilidad global puede tardar más. Después de publicar, verifica con las herramientas de solo lectura de InboxSeguro."}},
+      {"@type":"Question","name":"¿De dónde saco el valor de SPF, DKIM o DMARC?","acceptedAnswer":{"@type":"Answer","text":"El valor lo entrega el servicio que envía el correo (por ejemplo Google Workspace, Microsoft 365 o tu CRM). Esta página no genera esos valores. Usa las guías de configuración por plataforma y, después de publicar, comprueba el resultado en el verificador SPF, DKIM o DMARC."}}
+    ]}
+    </script>
+</head>
+<body class="bg-slate-900 text-slate-200 antialiased relative min-h-screen flex flex-col">
+<!-- chrome:nav -->
+    <div data-nosnippet>
+    <nav class="fixed w-full z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+
+                <a href="/" class="flex items-center gap-1.5 cursor-pointer">
+                    <img src="/logo.png" alt=""
+                        class="h-8 md:h-9 w-auto object-contain">
+                    <span class="flex items-baseline gap-0.5 leading-none font-bold text-white select-none">
+                        <span class="text-lg md:text-xl">Inbox<span class="text-brand-600">Seguro</span></span>
+                        <sup class="text-brand-600 text-[0.6rem] font-bold relative top-[-0.8em]">TM</sup>
+                    </span>
+                </a>
+
+                <div class="hidden lg:flex items-center text-sm font-medium" style="gap:0.85rem">
+                    <a href="/como-funciona" class="text-slate-300 hover:text-white transition-colors whitespace-nowrap">Cómo funciona</a>
+                    <a href="/plataforma" class="text-slate-300 hover:text-white transition-colors">Plataforma</a>
+                    <a href="/precios" class="text-slate-300 hover:text-white transition-colors">Precios</a>
+                    <a href="/herramientas" class="text-slate-300 hover:text-white transition-colors">Herramientas</a>
+                    <a href="/blog/" class="text-slate-300 hover:text-white transition-colors">Blog</a>
+
+                                        <!-- Dropdown Recursos -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-slate-300 hover:text-white transition-colors focus:outline-none py-2 cursor-pointer">
+                            <span>Recursos</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:rotate-180 text-slate-400 group-hover:text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 mt-1 w-[480px] rounded-xl bg-white border border-slate-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-4 grid grid-cols-2 gap-4">
+                            <!-- Columna 1: Herramientas gratis -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Herramientas gratis</span>
+                                <div class="space-y-1">
+                                    <a href="/domain-checker" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Chequeo de seguridad</span>
+                                    </a>
+                                    <a href="/quien-puede-enviar-correos" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Verificador de remitentes</span>
+                                    </a>
+                                    <a href="/verificar-lista-negra" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Verificador de listas negras</span>
+                                    </a>
+                                    <a href="/inboxscore" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>InboxScore</span>
+                                    </a>
+                                    <a href="/herramientas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Todas las herramientas</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Columna 2: Aprender -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Aprender</span>
+                                <div class="space-y-1">
+                                    <a href="/guias" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guías de configuración</span>
+                                    </a>
+                                    <a href="/glosario/" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Glosario DNS</span>
+                                    </a>
+                                    <a href="/dmarc-para-empresas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guía DMARC para empresas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/contacto" class="text-slate-300 hover:text-white transition-colors">Contacto</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="hidden md:block whitespace-nowrap text-sm font-medium text-slate-300 hover:text-white transition-colors">Acceso Clientes</a>
+                    <a href="/precios"
+                        class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors" data-seo-event="cta_precios">Ver planes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min"
+                        target="_blank" rel="noopener" data-seo-event="cta_demo_calendly"
+                        onclick="if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 md:px-5 md:py-2.5 rounded-lg text-sm font-semibold shadow-lg transition-colors">Agendar demo</a>
+                    <!-- Hamburger -->
+                    <button id="menuBtn" onclick="toggleMobileMenu()"
+                        class="lg:hidden p-2 text-slate-300 hover:text-white cursor-pointer">
+                        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-lg">
+            <div class="px-4 py-4 space-y-1">
+                <a href="/como-funciona" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Cómo funciona</a>
+                <a href="/plataforma" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Plataforma</a>
+                <a href="/precios" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Precios</a>
+                <a href="/herramientas" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Herramientas</a>
+                <a href="/blog/" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Blog</a>
+
+                <!-- Recursos: Aprender (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-blue-500 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Aprender</span>
+                    <a href="/guias" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guías de configuración</a>
+                    <a href="/glosario/" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Glosario DNS</a>
+                    <a href="/dmarc-para-empresas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guía DMARC para empresas</a>
+                </div>
+
+                <!-- Recursos: Herramientas gratis (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-brand-600 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Herramientas gratis</span>
+                    <a href="/domain-checker" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Chequeo de seguridad</a>
+                    <a href="/quien-puede-enviar-correos" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Verificador de remitentes</a>
+                    <a href="/verificar-lista-negra" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Verificador de listas negras</a>
+                    <a href="/inboxscore" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">InboxScore</a>
+                    <a href="/herramientas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Todas las herramientas</a>
+                </div>
+
+                <a href="/contacto" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Contacto</a>
+                <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Acceso Clientes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener" onclick="closeMobileMenu(); if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Agendar demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+    <!-- /chrome:nav -->
+<main class="flex-grow">
+    <section class="relative pt-32 pb-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950"></div>
+        <div class="max-w-3xl w-full mx-auto px-4 relative z-10 text-center">
+            <nav aria-label="Miga de pan" class="text-xs text-slate-400 mb-6">
+                <a href="/" class="hover:text-white">Inicio</a>
+                <span aria-hidden="true"> / </span>
+                <a href="/herramientas" class="hover:text-white">Herramientas</a>
+                <span aria-hidden="true"> / </span>
+                <span class="text-slate-200">Guía de registros DNS</span>
+            </nav>
+            <div class="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-300 font-bold text-xs uppercase tracking-wider mb-6 border border-blue-400/20">Herramienta gratis</div>
+            <h1 class="text-3xl md:text-5xl font-bold text-white mb-4">¿Dónde se publican los registros DNS de tu empresa?</h1>
+            <p class="text-lg text-slate-400 mb-10 max-w-xl mx-auto">Consulta los servidores de nombres, identifica el proveedor DNS y sigue los pasos para agregar un TXT o un CNAME. Esta herramienta solo lee DNS público: no modifica tu configuración.</p>
+            <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 md:p-8 shadow-2xl mb-8 text-left">
+                <p class="text-sm font-bold text-white mb-3">¿No sabes cuál es tu proveedor?</p>
+                <form id="dnsForm" class="flex flex-col sm:flex-row gap-3">
+                    <label for="dominioInput" class="sr-only">Dominio</label>
+                    <input type="text" id="dominioInput" inputmode="url" autocomplete="off" spellcheck="false" placeholder="ej: tuempresa.com" required class="flex-1 px-5 py-4 rounded-xl bg-slate-900/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 text-lg">
+                    <button type="submit" id="dnsBtn" class="px-8 py-4 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 whitespace-nowrap">Detectar proveedor</button>
+                </form>
+                <p id="dnsError" class="hidden mt-4 p-3 rounded-xl bg-red-500/10 border border-red-400/25 text-red-200 text-sm" role="alert"></p>
+                <p class="text-xs text-slate-500 mt-4">La consulta usa DNS público. El resultado indica quién responde por tu zona, no necesariamente dónde compraste el dominio.</p>
+                <div id="dnsLoading" class="hidden mt-8 text-center">
+                    <div class="inline-block w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="mt-3 text-slate-400 text-sm">Consultando servidores de nombres...</p>
+                </div>
+                <div id="dnsResults" aria-live="polite" class="hidden mt-8 border-t border-white/10 pt-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                        <h2 class="text-white font-bold text-lg">NS de <span id="dnsDomain" class="text-brand-400"></span></h2>
+                        <div id="dnsBadge" class="px-3 py-1 rounded-full text-xs font-bold self-start"></div>
+                    </div>
+                    <p id="dnsSummary" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Servidores de nombres</p>
+                    <ul id="dnsNsList" class="space-y-1 mb-4 font-mono text-sm text-slate-200 break-all"></ul>
+                    <p id="dnsNote" class="hidden text-sm text-amber-300 leading-relaxed mb-2"></p>
+                </div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 p-6 md:p-8 shadow-2xl text-left">
+                <label for="proveedorSelect" class="block text-sm font-bold text-white mb-3">O elige el proveedor a mano</label>
+                <select id="proveedorSelect" class="w-full px-5 py-4 rounded-xl bg-slate-900/50 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm">
+                    <option value="">Selecciona un proveedor</option>
+                    <option value="cloudflare">Cloudflare</option>
+                    <option value="godaddy">GoDaddy</option>
+                    <option value="namecheap">Namecheap</option>
+                    <option value="namecom">Name.com</option>
+                    <option value="hostinger">Hostinger</option>
+                    <option value="route53">Amazon Route 53</option>
+                    <option value="azure">Azure DNS</option>
+                    <option value="squarespace">Squarespace</option>
+                    <option value="wix">Wix</option>
+                    <option value="siteground">SiteGround</option>
+                    <option value="donweb">DonWeb</option>
+                    <option value="nicchile">NIC Chile</option>
+                    <option value="cpanel">cPanel o hosting</option>
+                    <option value="unknown">Otro / no lo reconozco</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 bg-white text-slate-800">
+        <div class="max-w-3xl mx-auto px-4 space-y-8">
+            <div id="guidePanel" class="hidden">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">Cómo agregar el registro</h2>
+                <article id="guide-cloudflare" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="cloudflare">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Cloudflare</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Si los servidores de nombres apuntan a Cloudflare, los registros TXT y CNAME se publican en el panel de Cloudflare, no en el registrador del dominio.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Entra al panel de Cloudflare y abre el dominio.</li>
+                        <li class="leading-relaxed">Ve a DNS y luego a Records.</li>
+                        <li class="leading-relaxed">Elige Add record y el tipo TXT o CNAME, según lo que te haya entregado tu servicio de correo.</li>
+                        <li class="leading-relaxed">En Name usa @ para el dominio raíz, o solo el host (por ejemplo _dmarc o el selector._domainkey), sin repetir el dominio si el panel ya lo añade.</li>
+                        <li class="leading-relaxed">Pega el valor en Content o Target y guarda.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Para CNAME de correo o de verificación, la documentación de Cloudflare indica usar el estado DNS only (nube gris), no el proxy. El proxy o el CNAME flattening pueden alterar esos registros.</p>
+                    <p class="text-sm mb-1"><a href="https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-dns-records/" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Cómo crear registros DNS (documentación de Cloudflare)</a></p>
+                </article>
+
+                <article id="guide-godaddy" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="godaddy">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">GoDaddy</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">GoDaddy solo muestra la zona DNS en tu cuenta si el dominio usa sus servidores de nombres. Si los NS apuntan a otro proveedor, los registros se editan allí.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Inicia sesión en el portafolio de dominios de GoDaddy y abre el dominio.</li>
+                        <li class="leading-relaxed">Entra a DNS y elige Add New Record o Agregar registro nuevo.</li>
+                        <li class="leading-relaxed">Para un TXT, elige el tipo TXT. En Name escribe @ para el dominio raíz, o solo el prefijo (por ejemplo _dmarc), sin el nombre del dominio.</li>
+                        <li class="leading-relaxed">Pega el texto en Value o Valor y guarda. El mismo flujo aplica a un CNAME.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">GoDaddy indica que la mayoría de los cambios se ven en una hora, aunque la propagación global puede tardar hasta 48 horas.</p>
+                    <p class="text-sm mb-1"><a href="https://www.godaddy.com/es/help/agregar-un-registro-txt-19232" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Agregar un registro TXT (ayuda de GoDaddy)</a></p>
+                    <p class="text-sm mb-1"><a href="https://www.godaddy.com/es/help/agregar-un-registro-cname-19236" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Agregar un registro CNAME (ayuda de GoDaddy)</a></p>
+                    <p class="text-sm mb-1"><a href="https://www.godaddy.com/es/help/administrar-registros-dns-680" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Administrar registros DNS (ayuda de GoDaddy)</a></p>
+                </article>
+
+                <article id="guide-namecheap" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="namecheap">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Namecheap</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">En Namecheap puedes editar la zona si el dominio apunta a BasicDNS, PremiumDNS o FreeDNS. Si apunta a Web Hosting DNS (dns1.namecheaphosting.com y dns2.namecheaphosting.com), Namecheap indica que los registros se agregan en cPanel.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Inicia sesión, abre Domain List y pulsa Manage junto al dominio.</li>
+                        <li class="leading-relaxed">Entra a la pestaña Advanced DNS y elige Add New Record.</li>
+                        <li class="leading-relaxed">Selecciona el tipo TXT Record, también para SPF, DKIM o DMARC.</li>
+                        <li class="leading-relaxed">En Host usa @ para el dominio raíz, o solo la parte del subdominio (por ejemplo _dmarc o selector._domainkey), sin el nombre del dominio.</li>
+                        <li class="leading-relaxed">Pega el valor y pulsa Save All Changes.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Namecheap indica que, en condiciones normales, los registros nuevos tardan unos 30 minutos en aplicarse.</p>
+                    <p class="text-sm mb-1"><a href="https://www.namecheap.com/support/knowledgebase/article.aspx/317/2237/how-do-i-add-txtspfdkimdmarc-records-for-my-domain/" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Cómo agregar registros TXT, SPF, DKIM o DMARC (Namecheap)</a></p>
+                </article>
+
+                <article id="guide-hostinger" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="hostinger">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Hostinger</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">La zona de hPanel solo aplica si el dominio usa los servidores de nombres de Hostinger. Si los NS apuntan a otro proveedor, los registros se editan allí.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Si tienes un plan de hosting, entra a Websites, administra el sitio y abre Advanced y luego DNS Zone Editor.</li>
+                        <li class="leading-relaxed">Si solo tienes el dominio, entra a Domains, abre el dominio y ve a DNS / Nameservers.</li>
+                        <li class="leading-relaxed">Pulsa Add record, elige el tipo TXT o CNAME, y en Name o Host usa @ para el dominio raíz o el subdominio (por ejemplo _dmarc).</li>
+                        <li class="leading-relaxed">Pega el valor y guarda.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Hostinger indica que los cambios pueden tardar hasta 24 horas en propagarse.</p>
+                    <p class="text-sm mb-1"><a href="https://docs.hostinger.com/domains/dns" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Gestión de DNS (documentación de Hostinger)</a></p>
+                    <p class="text-sm mb-1"><a href="https://www.hostinger.com/support/how-to-use-hostingers-dns-zone-editor/" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Cómo usar el editor de zona DNS (soporte de Hostinger)</a></p>
+                </article>
+
+                <article id="guide-route53" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="route53">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Amazon Route 53</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">En Route 53 los registros se crean dentro de la zona hospedada del dominio.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Abre la consola de Amazon Route 53 y entra a Hosted zones o Zonas alojadas.</li>
+                        <li class="leading-relaxed">Selecciona la zona de tu dominio y elige Create record o Crear registro.</li>
+                        <li class="leading-relaxed">Indica el nombre (déjalo en blanco o usa el subdominio, según el registro), el tipo (TXT o CNAME), el valor y el TTL.</li>
+                        <li class="leading-relaxed">Crea el registro.</li>
+                    </ol>
+
+                    <p class="text-sm mb-1"><a href="https://docs.aws.amazon.com/es_es/Route53/latest/DeveloperGuide/resource-record-sets-creating.html" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Crear registros en la consola de Route 53 (documentación de AWS)</a></p>
+                </article>
+
+                <article id="guide-azure" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="azure">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Azure DNS</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">En Azure DNS los registros se agregan dentro de la zona DNS del dominio en el portal de Azure.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Abre el portal de Azure y entra a la zona DNS de tu dominio.</li>
+                        <li class="leading-relaxed">Elige agregar un conjunto de registros.</li>
+                        <li class="leading-relaxed">Indica el nombre, el tipo (TXT o CNAME), el TTL y el valor.</li>
+                        <li class="leading-relaxed">Guarda el conjunto de registros.</li>
+                    </ol>
+
+                    <p class="text-sm mb-1"><a href="https://learn.microsoft.com/es-es/azure/dns/dns-operations-recordsets-portal" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Administrar conjuntos de registros en Azure DNS (Microsoft Learn)</a></p>
+                </article>
+
+                <article id="guide-squarespace" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="squarespace">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Squarespace</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Puedes agregar registros personalizados si el dominio está registrado en Squarespace o conectado por nameservers. Si el dominio está conectado solo por DNS, Squarespace indica que los registros se agregan en el proveedor de DNS, no en Squarespace.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Entra a Domains, abre el dominio y ve a DNS y luego a DNS Settings.</li>
+                        <li class="leading-relaxed">En Custom Records o registros personalizados, elige Add record.</li>
+                        <li class="leading-relaxed">Selecciona TXT o CNAME, indica el host (@ para el dominio raíz, si así lo pide la guía) y pega el valor.</li>
+                        <li class="leading-relaxed">Guarda el registro.</li>
+                    </ol>
+
+                    <p class="text-sm mb-1"><a href="https://support.squarespace.com/hc/es/articles/31120980444429-Agregar-registros-TXT" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Agregar registros TXT (ayuda de Squarespace)</a></p>
+                    <p class="text-sm mb-1"><a href="https://support.squarespace.com/hc/es/articles/31120985010957-Agrega-registros-de-DNS-para-correo-electr%C3%B3nico" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Agregar registros DNS para correo (ayuda de Squarespace)</a></p>
+                </article>
+
+                <article id="guide-wix" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="wix">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Wix</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Los registros se editan en la cuenta de Wix cuando el dominio usa los servidores de nombres de Wix.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Entra a Domains y abre Administrar registros DNS (o Manage DNS Records) en las acciones del dominio.</li>
+                        <li class="leading-relaxed">En la sección TXT, elige agregar un registro.</li>
+                        <li class="leading-relaxed">Indica el host (déjalo en blanco si te piden usar @ para el dominio raíz) y pega el valor TXT.</li>
+                        <li class="leading-relaxed">Guarda. El flujo para un CNAME está en la misma pantalla, en la sección CNAME.</li>
+                    </ol>
+
+                    <p class="text-sm mb-1"><a href="https://support.wix.com/es/article/agregar-o-actualizar-registros-txt-en-tu-cuenta-de-wix" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Agregar o actualizar registros TXT (ayuda de Wix)</a></p>
+                    <p class="text-sm mb-1"><a href="https://support.wix.com/en/article/managing-dns-records-in-your-wix-account" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Administrar registros DNS (ayuda de Wix, en inglés)</a></p>
+                </article>
+
+                <article id="guide-donweb" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="donweb">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">DonWeb</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">DonWeb indica que la zona DNS se gestiona desde el proveedor cuyos nameservers usa el dominio. Si los NS son de DonWeb, se edita en Mi cuenta o en el panel Ferozo. Si apuntan a otro proveedor, se edita allí.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Ingresa a Mi cuenta, ve a Mis Servicios y luego a Dominios.</li>
+                        <li class="leading-relaxed">Pulsa Gestionar en el dominio y entra a Nameservers y Zona DNS.</li>
+                        <li class="leading-relaxed">Para agregar un registro, pulsa Agregar registro, completa los campos y guarda. DonWeb indica que el campo Nombre siempre debe incluir el dominio.</li>
+                        <li class="leading-relaxed">Si el dominio no está registrado en DonWeb pero está delegado a sus NS, la zona se abre desde el servicio al que está apuntado (Correo Profesional, SitioSimple o Web Hosting).</li>
+                        <li class="leading-relaxed">En Web Hosting o WordPress Hosting también puedes editar la zona en el panel Ferozo: Dominios y luego Zonas de DNS, con la opción Nuevo registro.</li>
+                    </ol>
+
+                    <p class="text-sm mb-1"><a href="https://soporte.donweb.com/es/articles/15901641-dominios-y-zona-dns-gestionar-la-zona-dns-de-tu-dominio" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Gestionar la zona DNS (ayuda de DonWeb)</a></p>
+                    <p class="text-sm mb-1"><a href="https://soporte.donweb.com/es/articles/15901431-dominios-y-zona-dns-cuales-son-los-nameservers-de-donweb" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Nameservers de DonWeb (ayuda de DonWeb)</a></p>
+                </article>
+
+                <article id="guide-namecom" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="namecom">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">Name.com</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Name.com indica que, para administrar los registros en su cuenta, el dominio debe usar sus servidores de nombres.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Inicia sesión y entra a MY DOMAINS o Mis dominios.</li>
+                        <li class="leading-relaxed">Abre el dominio y elige Manage DNS Records.</li>
+                        <li class="leading-relaxed">Selecciona el tipo TXT, indica el host si te lo dieron (o el subdominio) y pega el valor en Answer.</li>
+                        <li class="leading-relaxed">Deja el TTL en 300 si no te pidieron otro valor y pulsa Add Record.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Name.com indica que el registro suele estar operativo en un plazo de hasta 24 horas.</p>
+                    <p class="text-sm mb-1"><a href="https://cs.name.com/hc/en-us/articles/115004972547-Adding-a-TXT-Record" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Adding a TXT Record (ayuda de Name.com, en inglés)</a></p>
+                </article>
+
+                <article id="guide-siteground" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="siteground">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">SiteGround</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">SiteGround indica que solo puedes administrar la zona si el dominio apunta a sus servidores de nombres (ns1.siteground.net y ns2.siteground.net).</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Entra al Client Area, ve a Services y luego a Domains.</li>
+                        <li class="leading-relaxed">Pulsa Settings en el dominio y abre DNS Zone Editor.</li>
+                        <li class="leading-relaxed">En Create New Record, elige la pestaña TXT o CNAME.</li>
+                        <li class="leading-relaxed">Completa los datos y pulsa Create. Si no estás seguro del TTL, SiteGround sugiere 1 hora.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">También puedes abrir el editor en Site Tools, en Domain y luego DNS Zone Editor, para dominios del sitio activo.</p>
+                    <p class="text-sm mb-1"><a href="https://www.siteground.com/kb/manage-dns-records" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Cómo administrar registros DNS (base de conocimiento de SiteGround)</a></p>
+                    <p class="text-sm mb-1"><a href="https://www.siteground.com/kb/can-find-sites-dns" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Servidores de nombres de SiteGround (base de conocimiento de SiteGround)</a></p>
+                </article>
+
+                <article id="guide-nicchile" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="nicchile">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">NIC Chile</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">NIC Chile es el registro de los dominios .cl. Sus páginas oficiales describen cómo actualizar los servidores de nombres y el servicio de secundario gratuito. No publicamos pasos para agregar un TXT en su panel porque no encontramos una guía oficial de NIC Chile para editar ese tipo de registro.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Revisa en nic.cl la configuración técnica del dominio y confirma cuáles son los servidores de nombres publicados.</li>
+                        <li class="leading-relaxed">Si además de NIC Chile aparece otro servidor primario, los registros TXT y CNAME se editan en ese proveedor primario, no en el secundario.</li>
+                        <li class="leading-relaxed">Si usas el secundario gratuito, NIC Chile documenta que debes agregar el NS secundario.nic.cl en la zona del primario y autorizar las transferencias según su guía.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">NIC Chile indica que la zona .cl se publica cada 30 minutos, aproximadamente. Además del TTL de cada registro, la información puede tardar más en verse en todo Internet.</p>
+                    <p class="text-sm mb-1"><a href="https://www.nic.cl/ayuda/faq/tec-01.html" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Horarios de actualización de la zona .cl (NIC Chile)</a></p>
+                    <p class="text-sm mb-1"><a href="https://www.nic.cl/dominios/secundario/configuracion.html" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Configuración del secundario gratuito (NIC Chile)</a></p>
+                </article>
+
+                <article id="guide-cpanel" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="cpanel">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">cPanel o hosting</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Si administras el DNS en un hosting con cPanel, los registros se agregan en el editor de zona. Esto aplica solo si los servidores de nombres del dominio apuntan a ese hosting.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">En cPanel entra a Domains y abre Zone Editor.</li>
+                        <li class="leading-relaxed">Pulsa Manage en el dominio y luego Add Record, con el tipo TXT.</li>
+                        <li class="leading-relaxed">En Name usa el dominio raíz (ejemplo.com.) o el host completo del subdominio (por ejemplo selector._domainkey.ejemplo.com.).</li>
+                        <li class="leading-relaxed">Indica el TTL, pega el valor en Record y pulsa Save Record.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Tu hosting debe tener habilitada la función de Zone Editor para registros TXT. Si no ves esa opción, pídesela a tu proveedor.</p>
+                    <p class="text-sm mb-1"><a href="https://docs.cpanel.net/cpanel/domains/zone-editor/" class="text-brand-600 hover:underline" target="_blank" rel="noopener noreferrer">Zone Editor (documentación de cPanel)</a></p>
+                </article>
+
+                <article id="guide-unknown" class="hidden p-5 rounded-xl border border-slate-200 bg-white" data-provider="unknown">
+                    <h3 class="font-bold text-slate-900 text-lg mb-3">No reconocimos el proveedor</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Los registros se publican en el servicio que aparece en los servidores de nombres, que puede no ser la empresa donde compraste el dominio.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 mb-3">
+                        <li class="leading-relaxed">Mira los servidores de nombres que mostramos arriba e identifica la empresa o el hosting que los opera.</li>
+                        <li class="leading-relaxed">Entra al panel de esa empresa y busca la zona DNS, DNS o Zone Editor.</li>
+                        <li class="leading-relaxed">Agrega un registro TXT o CNAME con el host y el valor que te entregó tu servicio de correo.</li>
+                        <li class="leading-relaxed">Si el panel añade solo el dominio al host, no lo escribas otra vez (evita _dmarc.ejemplo.cl.ejemplo.cl).</li>
+                        <li class="leading-relaxed">Si tu hosting usa cPanel, puedes seguir también la guía de cPanel de esta misma página.</li>
+                    </ol>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">Si no encuentras el panel, pregunta a quien administra el dominio o el hosting dónde se edita la zona DNS.</p>
+
+                </article>
+
+                <div id="ctaPlatform" class="hidden mt-6 p-5 rounded-xl bg-blue-50 border border-blue-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">También puedes hacerlo con el DNS guiado de InboxSeguro</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">En la plataforma, InboxSeguro detecta el proveedor DNS, te deja elegir otro si hace falta y envía las instrucciones al encargado de TI. Esta página pública no publica registros ni accede a tu panel.</p>
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                        <a id="ctaPlatformChecker" href="/domain-checker" data-seo-event="cta_related_tool" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm transition">Verificar el dominio después</a>
+                        <a href="/precios" data-seo-event="cta_precios" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold rounded-xl border border-slate-300 text-sm transition">Ver planes</a>
+                    </div>
+                </div>
+                <div id="ctaVerifyOnly" class="hidden mt-6 p-5 rounded-xl bg-slate-50 border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Verifica el registro después de publicarlo</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">Cuando el DNS ya esté actualizado, comprueba lo publicado con las herramientas de solo lectura. Esta página no modifica tu zona.</p>
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                        <a id="ctaVerifyChecker" href="/domain-checker" data-seo-event="cta_related_tool" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-sm transition">Chequeo de seguridad del correo</a>
+                        <a id="ctaVerifyScore" href="/inboxscore" data-seo-event="cta_related_tool" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold rounded-xl border border-slate-300 text-sm transition">InboxScore</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-6">
+                <h2 class="text-2xl font-bold text-slate-900 mb-3">Qué registro tienes que poner</h2>
+                <p class="text-slate-600 text-sm leading-relaxed mb-3">El valor de SPF, DKIM o DMARC lo entrega el servicio que envía el correo, no esta página. No generamos el registro. Copia exactamente lo que muestra tu proveedor de correo y publícalo en el DNS que acabamos de indicar.</p>
+                <p class="text-slate-600 text-sm leading-relaxed">Para obtener esos valores, usa las <a href="/guias" class="text-brand-600 hover:underline">guías de DKIM y DMARC por plataforma</a>. Después de publicar, comprueba el resultado en el <a href="/spf-checker" class="text-brand-600 hover:underline">verificador SPF</a>, el <a href="/dkim-checker" class="text-brand-600 hover:underline">verificador DKIM</a>, el <a href="/dmarc-checker" class="text-brand-600 hover:underline">verificador DMARC</a> o el <a href="/domain-checker" class="text-brand-600 hover:underline">chequeo de seguridad del correo</a>.</p>
+            </div>
+
+            <div class="border-t border-slate-200 pt-6">
+                <h2 class="text-2xl font-bold text-slate-900 mb-3">Registrador y proveedor DNS no son lo mismo</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">Donde compraste el dominio puede no ser donde se editan los registros. Si tu empresa cambió de correo o de hosting y dejó los NS en otro lado, hay que entrar al panel de esos servidores de nombres. Un secundario de NIC Chile, por ejemplo, no es el lugar donde se agrega el TXT: se edita en el servidor primario.</p>
+            </div>
+
+            <div class="border-t border-slate-200 pt-6">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">Preguntas frecuentes</h2>
+                <div class="space-y-4">
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿El registrador y el proveedor DNS son lo mismo?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">No siempre. El registrador es donde compraste el dominio. El proveedor DNS es quien opera los servidores de nombres (NS). Los registros SPF, DKIM y DMARC se publican en el proveedor DNS. Un dominio comprado en un registrador puede tener el DNS en otro servicio.</p>
+                    </article>
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿Qué es un servidor de nombres (NS)?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Es el servidor autoritativo que responde las consultas DNS del dominio, incluido dónde está un registro TXT o CNAME. Esta herramienta lee los NS públicos y, cuando el nombre coincide con un patrón conocido, indica el proveedor.</p>
+                    </article>
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿Esta herramienta modifica el DNS de mi dominio?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">No. Solo consulta DNS público y muestra una guía. No publica, no borra y no cambia registros.</p>
+                    </article>
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿Qué hago si no reconocen mi proveedor?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Revisa los servidores de nombres que muestra la consulta e identifica la empresa que los opera. Entra a su panel, busca la zona DNS y agrega el TXT o CNAME. Si tu hosting usa cPanel, sigue la guía de cPanel. También puedes elegir el proveedor a mano en esta página.</p>
+                    </article>
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿Cuánto tarda en verse un registro nuevo?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Depende del TTL del registro y de lo que indique cada proveedor en su documentación. Algunos publican plazos propios, por ejemplo minutos u horas, y la visibilidad global puede tardar más. Después de publicar, verifica con las herramientas de solo lectura de InboxSeguro.</p>
+                    </article>
+                    <article class="p-5 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-slate-900 mb-2">¿De dónde saco el valor de SPF, DKIM o DMARC?</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">El valor lo entrega el servicio que envía el correo (por ejemplo Google Workspace, Microsoft 365 o tu CRM). Esta página no genera esos valores. Usa las <a href="/guias" class="text-brand-600 hover:underline">guías de configuración por plataforma</a> y, después de publicar, comprueba el resultado en el <a href="/spf-checker" class="text-brand-600 hover:underline">verificador SPF</a>, <a href="/dkim-checker" class="text-brand-600 hover:underline">DKIM</a> o <a href="/dmarc-checker" class="text-brand-600 hover:underline">DMARC</a>.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<!-- chrome:footer -->
+    <div data-nosnippet>
+    <footer class="bg-slate-950 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+                <!-- Brand & Address -->
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-1.5 mb-4">
+                        <img src="/logo.png" alt="" class="h-6 w-auto grayscale">
+                        <span class="font-bold text-white text-lg tracking-tight">
+                            Inbox<span class="text-blue-400">Seguro</span><sup class="text-[0.5rem] relative top-[-0.6em]">&trade;</sup>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                        Seguridad del correo de tu empresa: control de envíos, inventario con responsables y documento de gobernanza descargable.
+                    </p>
+                    <div class="space-y-2 text-xs text-slate-500 italic">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot w-4"></i>
+                            Santiago, Chile
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Links Quick Access -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16">
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Producto</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/como-funciona" class="hover:text-blue-400 transition-colors font-medium">Cómo funciona</a></li>
+                            <li><a href="/plataforma" class="hover:text-blue-400 transition-colors">Plataforma</a></li>
+                            <li><a href="/dmarc-para-empresas" class="hover:text-blue-400 transition-colors">DMARC para empresas</a></li>
+                            <li><a href="/precios" class="hover:text-blue-400 transition-colors">Precios</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Soluciones</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/seguridad-correo-proveedores" class="hover:text-blue-400 transition-colors">Seguridad para proveedores</a></li>
+                            <li><a href="/informe-higiene-correo-corporativo" class="hover:text-blue-400 transition-colors">Informe de higiene</a></li>
+                            <li><a href="/control-envios-dominio" class="hover:text-blue-400 transition-colors">Control de envíos</a></li>
+                            <li><a href="/suplantacion-correo-empresa" class="hover:text-blue-400 transition-colors">Detener suplantación</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Herramientas gratis</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/herramientas" class="hover:text-blue-400 transition-colors font-semibold">Todas las herramientas</a></li>
+                            <li><a href="/quien-puede-enviar-correos" class="hover:text-blue-400 transition-colors">Verificador de remitentes</a></li>
+                            <li><a href="/domain-checker" class="hover:text-blue-400 transition-colors">Chequeo de seguridad</a></li>
+                            <li><a href="/verificar-lista-negra" class="hover:text-blue-400 transition-colors">Verificador de listas negras</a></li>
+                            <li><a href="/inboxscore" class="hover:text-blue-400 transition-colors">InboxScore</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Compañía</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/blog/" class="hover:text-blue-400 transition-colors">Blog</a></li>
+                            <li><a href="/guias" class="hover:text-blue-400 transition-colors">Guías</a></li>
+                            <li><a href="/glosario/" class="hover:text-blue-400 transition-colors">Glosario</a></li>
+                            <li><a href="/faq" class="hover:text-blue-400 transition-colors">Preguntas Frecuentes</a></li>
+                            <li><a href="/terminos" class="hover:text-blue-400 transition-colors">Términos</a></li>
+                            <li><a href="/privacidad" class="hover:text-blue-400 transition-colors">Privacidad</a></li>
+                            <li><a href="https://www.linkedin.com/company/inboxseguro" target="_blank"
+                                    class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-brands fa-linkedin-in text-xs"></i> LinkedIn de la Empresa
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-xs text-slate-600">
+                    © 2026 InboxSeguro. Todos los derechos reservados. Hecho con precisión en Santiago, Chile.
+                </p>
+                <div class="flex gap-4">
+                    <a href="mailto:contacto@inboxseguro.com" class="text-slate-600 hover:text-white transition-colors">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+    <!-- /chrome:footer -->
+<script src="/dns-utils.js?v=1.0.3"></script>
+<script src="/dns-providers.js?v=1"></script>
+<script src="/notify.js?v=3"></script>
+    <script src="/tool-lead.js?v=2"></script>
+<script>
+function showDnsError(message) {
+    var box = document.getElementById('dnsError');
+    if (!message) { box.textContent = ''; box.classList.add('hidden'); return; }
+    box.textContent = message;
+    box.classList.remove('hidden');
+}
+function clearChildren(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+}
+function renderNsList(hosts) {
+    var list = document.getElementById('dnsNsList');
+    clearChildren(list);
+    hosts.forEach(function (host) {
+        var li = document.createElement('li');
+        li.textContent = host;
+        list.appendChild(li);
+    });
+}
+function setNote(text) {
+    var note = document.getElementById('dnsNote');
+    if (!text) {
+        note.textContent = '';
+        note.classList.add('hidden');
+        return;
+    }
+    note.textContent = text;
+    note.classList.remove('hidden');
+}
+function showGuide(providerId) {
+    var panel = document.getElementById('guidePanel');
+    var guides = document.querySelectorAll('article[data-provider]');
+    var id = providerId || '';
+    var found = false;
+    guides.forEach(function (el) {
+        var match = el.getAttribute('data-provider') === id;
+        el.classList.toggle('hidden', !match);
+        if (match) found = true;
+    });
+    if (!id) {
+        panel.classList.add('hidden');
+        document.getElementById('ctaPlatform').classList.add('hidden');
+        document.getElementById('ctaVerifyOnly').classList.add('hidden');
+        return;
+    }
+    if (!found) {
+        id = 'unknown';
+        document.getElementById('guide-unknown').classList.remove('hidden');
+    }
+    panel.classList.remove('hidden');
+    var provider = window.InboxSeguroDnsProviders.getProvider(id) || window.InboxSeguroDnsProviders.getProvider('unknown');
+    var showPlatform = !!provider.platformGuided;
+    document.getElementById('ctaPlatform').classList.toggle('hidden', !showPlatform);
+    document.getElementById('ctaVerifyOnly').classList.toggle('hidden', showPlatform);
+    var select = document.getElementById('proveedorSelect');
+    if (select.value !== id) select.value = id;
+    var domain = (document.getElementById('dominioInput').value || '').trim().toLowerCase();
+    ['ctaPlatformChecker', 'ctaVerifyChecker', 'ctaVerifyScore'].forEach(function (linkId) {
+        var a = document.getElementById(linkId);
+        if (!a) return;
+        var base = a.getAttribute('href').split('?')[0];
+        a.setAttribute('href', domain ? (base + '?d=' + encodeURIComponent(domain)) : base);
+    });
+}
+function applyDetection(detection) {
+    var api = window.InboxSeguroDnsProviders;
+    var summary = document.getElementById('dnsSummary');
+    var badge = document.getElementById('dnsBadge');
+    var tones = {
+        ok: 'bg-emerald-500/20 text-emerald-300',
+        attention: 'bg-amber-500/20 text-amber-300',
+        unknown: 'bg-slate-500/20 text-slate-200'
+    };
+    var notes = [];
+    if (detection.mixed && detection.providerId === 'unknown') {
+        summary.textContent = 'Hay servidores de nombres de más de un proveedor. Revisa la lista y elige el panel donde realmente se edita la zona, o consulta a quien administra el DNS.';
+        badge.textContent = 'Varios proveedores';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.attention;
+    } else if (detection.mixed) {
+        summary.textContent = 'Detectamos ' + detection.providerName + ', pero también hay servidores que no coinciden con ese proveedor. Confirma en qué panel se edita la zona antes de publicar.';
+        badge.textContent = detection.providerName + ' (revisar)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.attention;
+    } else if (detection.providerId === 'unknown') {
+        summary.textContent = 'No reconocimos el proveedor a partir de los servidores de nombres. Te mostramos los NS para que identifiques el panel, y una guía genérica.';
+        badge.textContent = 'No reconocido';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.unknown;
+    } else {
+        summary.textContent = 'El DNS de este dominio apunta a ' + detection.providerName + '. Los registros TXT y CNAME se publican en ese panel.';
+        badge.textContent = detection.providerName;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start ' + tones.ok;
+    }
+    if (detection.nicSecondary) {
+        notes.push('También aparece secundario.nic.cl. Según NIC Chile, ese servidor es un secundario: los registros se editan en el servidor primario.');
+    }
+    if (detection.hasNicChileNs && detection.providerId !== 'nicchile') {
+        notes.push('Además aparece un servidor de NIC Chile. Si NIC Chile no es el único NS, los registros suelen editarse en el proveedor primario.');
+    }
+    setNote(notes.join(' '));
+    renderNsList(detection.nameservers);
+    showGuide(detection.providerId);
+}
+document.getElementById('dnsForm').addEventListener('submit', async function (event) {
+    var isAuto = !!(event && event.isAuto);
+    event.preventDefault();
+    var domain = document.getElementById('dominioInput').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '').replace(/\.$/, '');
+    var valid = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain);
+    showDnsError('');
+    if (!valid) {
+        showDnsError('Escribe un dominio, por ejemplo empresa.com.');
+        if (typeof window.trackCheckerOutcome === 'function') window.trackCheckerOutcome('dns-guide', 'invalid');
+        return;
+    }
+    document.getElementById('dominioInput').value = domain;
+    var btn = document.getElementById('dnsBtn');
+    var results = document.getElementById('dnsResults');
+    btn.disabled = true;
+    btn.textContent = 'Consultando...';
+    results.classList.add('hidden');
+    document.getElementById('dnsLoading').classList.remove('hidden');
+    try {
+        if (typeof fetchDNS !== 'function') throw new Error('fetchDNS');
+        var data = await fetchDNS(domain, 'NS');
+        var api = window.InboxSeguroDnsProviders;
+        if (!api.dnsQuerySucceeded(data) && (!data || !data.Answer)) {
+            throw new Error('dns');
+        }
+        var hosts = api.extractNS(data);
+        if (!hosts.length) {
+            showDnsError('No encontramos servidores de nombres para ese dominio. Revisa que esté bien escrito.');
+            if (typeof window.trackCheckerOutcome === 'function') window.trackCheckerOutcome('dns-guide', 'error');
+            return;
+        }
+        var detection = api.detectFromNs(hosts);
+        document.getElementById('dnsDomain').textContent = domain;
+        applyDetection(detection);
+        results.classList.remove('hidden');
+        if (!isAuto && window.InboxSeguroNotify) window.InboxSeguroNotify.notifyToolUse({
+            tool: 'Guía de registros DNS',
+            domain: domain,
+            score: 'DNS: ' + detection.providerName,
+            results: { proveedor: detection.providerName }
+        });
+        if (window.InboxSeguroToolLead) window.InboxSeguroToolLead.mount(results, {
+            tool: 'Guía de registros DNS',
+            idPrefix: 'dnsLead',
+            leadSource: 'dnsLead',
+            getDomain: function () { return domain; },
+            getScore: function () { return 'DNS: ' + detection.providerName; },
+            getResults: function () { return { proveedor: detection.providerName }; }
+        });
+        if (typeof window.trackCheckerSubmit === 'function') window.trackCheckerSubmit('dns-guide');
+        if (typeof window.trackCheckerOutcome === 'function') window.trackCheckerOutcome('dns-guide', 'success');
+        if (window.history && window.history.replaceState) {
+            var next = '?d=' + encodeURIComponent(domain);
+            if (detection.providerId && detection.providerId !== 'unknown') next += '&p=' + encodeURIComponent(detection.providerId);
+            window.history.replaceState(null, '', window.location.pathname + next);
+        }
+    } catch (err) {
+        if (typeof window.trackCheckerOutcome === 'function') window.trackCheckerOutcome('dns-guide', 'error');
+        showDnsError('No pudimos consultar los servidores de nombres. Verifica tu conexión e inténtalo de nuevo.');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Detectar proveedor';
+        document.getElementById('dnsLoading').classList.add('hidden');
+    }
+});
+document.getElementById('proveedorSelect').addEventListener('change', function () {
+    var id = window.InboxSeguroDnsProviders.normalizeProviderId(this.value);
+    if (!id) {
+        showGuide('');
+        return;
+    }
+    showGuide(id);
+});
+function toggleMobileMenu() {
+    document.getElementById('mobileMenu').classList.toggle('hidden');
+    document.getElementById('menuIconOpen').classList.toggle('hidden');
+    document.getElementById('menuIconClose').classList.toggle('hidden');
+}
+function closeMobileMenu() {
+    document.getElementById('mobileMenu').classList.add('hidden');
+    document.getElementById('menuIconOpen').classList.remove('hidden');
+    document.getElementById('menuIconClose').classList.add('hidden');
+}
+</script>
+<script>
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    var rawP = params.get('p') || params.get('proveedor');
+    var preset = window.InboxSeguroDnsProviders ? window.InboxSeguroDnsProviders.normalizeProviderId(rawP || '') : '';
+    if (preset) {
+        document.getElementById('proveedorSelect').value = preset;
+        showGuide(preset);
+    }
+    var raw = params.get('d') || params.get('domain');
+    if (!raw) return;
+    var clean = raw.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, '').replace(/^www\./, '').replace(/\.$/, '');
+    var domainRegex = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+    if (domainRegex.test(clean)) {
+        var input = document.getElementById('dominioInput');
+        var form = document.getElementById('dnsForm');
+        if (input && form) {
+            input.value = clean;
+            var ev = new Event('submit', { cancelable: true });
+            ev.isAuto = true;
+            form.dispatchEvent(ev);
+        }
+    }
+})();
+</script>
+<script src="/analytics-config.js"></script>
+<script src="/analytics-loader.js"></script>
+<script src="/seo-analytics.js" defer></script>
+<script src="/session-cta.js" defer></script>
+</body>
+</html>

@@ -128,7 +128,8 @@ notify.notifyToolUse({
         ['mx-lookup.html', 'MX Lookup'],
         ['quien-puede-enviar-correos.html', 'Email Sender Checker'],
         ['verificar-lista-negra.html', 'Verificar lista negra'],
-        ['inboxscore.html', 'InboxScore']
+        ['inboxscore.html', 'InboxScore'],
+        ['guia-registros-dns.html', 'Guía de registros DNS']
     ];
     tools.forEach(function (row) {
         var html = fs.readFileSync(row[0], 'utf8');

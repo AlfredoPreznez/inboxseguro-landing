@@ -42,7 +42,8 @@
           {"@type": "ListItem", "position": 5, "name": "DKIM Checker", "url": "https://www.inboxseguro.com/dkim-checker"},
           {"@type": "ListItem", "position": 6, "name": "MX Lookup", "url": "https://www.inboxseguro.com/mx-lookup"},
           {"@type": "ListItem", "position": 7, "name": "Verificar lista negra", "url": "https://www.inboxseguro.com/verificar-lista-negra"},
-          {"@type": "ListItem", "position": 8, "name": "InboxScore", "url": "https://www.inboxseguro.com/inboxscore"}
+          {"@type": "ListItem", "position": 8, "name": "InboxScore", "url": "https://www.inboxseguro.com/inboxscore"},
+          {"@type": "ListItem", "position": 9, "name": "Guía de registros DNS", "url": "https://www.inboxseguro.com/guia-registros-dns"}
         ]
       }
     }
@@ -275,6 +276,11 @@
                     <h3 class="text-xl font-bold text-slate-900 mb-2">Registros MX</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">Muestra hostname y prioridad. El MX indica dónde se recibe el correo y no demuestra quién lo envía.</p>
                 </a>
+                <a href="/guia-registros-dns" data-seo-event="cta_related_tool" class="block p-6 rounded-2xl border border-slate-200 hover:border-blue-300 transition-colors">
+                    <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Guía de registros DNS</p>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Dónde publicar SPF, DKIM o DMARC</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Consulta los servidores de nombres, identifica el proveedor DNS y sigue los pasos oficiales para agregar un TXT o un CNAME. No modifica tu zona.</p>
+                </a>
                 <a href="/verificar-lista-negra" data-seo-event="cta_related_tool" class="block p-6 rounded-2xl border border-slate-200 hover:border-blue-300 transition-colors">
                     <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">Blacklist Checker</p>
                     <h3 class="text-xl font-bold text-slate-900 mb-2">Listas negras (RBL)</h3>
@@ -290,7 +296,7 @@
             <div class="space-y-4">
                 <article class="p-5 rounded-xl border border-slate-200 bg-white"><h3 class="font-bold text-slate-900 mb-2">¿Estas herramientas modifican el DNS de mi dominio?</h3><p class="text-sm text-slate-600 leading-relaxed">No. Consultan información pública y muestran una lectura. No publican ni cambian registros.</p></article>
                 <article class="p-5 rounded-xl border border-slate-200 bg-white"><h3 class="font-bold text-slate-900 mb-2">¿Un análisis gratuito confirma quién está enviando correo ahora?</h3><p class="text-sm text-slate-600 leading-relaxed">No. Muestra servicios y registros reconocibles en ese momento. Saber qué fuentes envían de verdad requiere monitoreo continuo.</p></article>
-                <article class="p-5 rounded-xl border border-slate-200 bg-white"><h3 class="font-bold text-slate-900 mb-2">¿Qué herramienta conviene usar primero?</h3><p class="text-sm text-slate-600 leading-relaxed">Para una visión general rápida, empieza por <a href="/inboxscore" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">InboxScore</a>: resume SPF, DKIM, DMARC y listas negras en un puntaje con qué corregir. Si quieres ver servicios reconocibles, usa el <a href="/quien-puede-enviar-correos" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">Verificador de remitentes</a>. Si quieres el estado de SPF, DKIM, DMARC y MX, usa el <a href="/domain-checker" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">Chequeo de seguridad del correo</a>.</p></article>
+                <article class="p-5 rounded-xl border border-slate-200 bg-white"><h3 class="font-bold text-slate-900 mb-2">¿Qué herramienta conviene usar primero?</h3><p class="text-sm text-slate-600 leading-relaxed">Para una visión general rápida, empieza por <a href="/inboxscore" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">InboxScore</a>: resume SPF, DKIM, DMARC y listas negras en un puntaje con qué corregir. Si quieres ver servicios reconocibles, usa el <a href="/quien-puede-enviar-correos" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">Verificador de remitentes</a>. Si quieres el estado de SPF, DKIM, DMARC y MX, usa el <a href="/domain-checker" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">Chequeo de seguridad del correo</a>. Si no sabes en qué panel publicar los registros, usa la <a href="/guia-registros-dns" data-seo-event="cta_related_tool" class="text-blue-700 hover:underline">guía de registros DNS</a>.</p></article>
             </div>
         </div>
     </section>

@@ -133,6 +133,8 @@ Si tus correos ya están llegando a spam, revisa también [por qué tus correos 
 - Alineación SPF: DMARC solo usa la identidad MAIL FROM; relajada exige el mismo dominio organizacional entre MAIL FROM y From; estricta, coincidencia exacta (RFC 9989, 3.2.10 y 4.4.2; reemplaza al RFC 7489).
 - Microsoft recomienda un TTL mínimo de 3600 segundos y `v=spf1 -all` en dominios que no envían correo.
 
+Si no sabes en qué panel publicar el registro, la [guía de registros DNS](/guia-registros-dns) consulta los servidores de nombres y te indica el proveedor.
+
 ## Cómo ayuda InboxSeguro
 
 InboxSeguro arma un inventario de los sistemas que envían correo con tu dominio a partir de los reportes DMARC, te permite asignar un responsable a cada uno y te avisa cuando aparece un servicio nuevo. Así sabes qué debe estar en tu registro SPF antes de endurecerlo. La configuración DNS guiada te muestra los valores de cada registro para que los copies y pegues en el proveedor de tu dominio.
