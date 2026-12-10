@@ -6,6 +6,13 @@
     <description>Guías prácticas de seguridad de correo para empresas.</description>
     <language>es-cl</language>
     <item>
+      <title>Cómo leer los encabezados de un correo</title>
+      <link>https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/</link>
+      <guid isPermaLink="true">https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 -0000</pubDate>
+      <description>Cómo ver los encabezados de un correo en Gmail y Outlook, encontrar la IP que lo envió y leer los resultados de SPF, DKIM y DMARC sin adivinar.</description>
+    </item>
+    <item>
       <title>Qué es un registro MX y cómo revisarlo</title>
       <link>https://www.inboxseguro.com/blog/que-es-un-registro-mx/</link>
       <guid isPermaLink="true">https://www.inboxseguro.com/blog/que-es-un-registro-mx/</guid>
