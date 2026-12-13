@@ -37,6 +37,26 @@
         );
     }
 
+    function applyCopy(node, opts) {
+        if (!node || !opts) return;
+        var prefix = opts.idPrefix || 'toolLead';
+        if (typeof opts.title === 'string' && opts.title) {
+            var h = node.querySelector('h3');
+            if (h) h.textContent = opts.title;
+        }
+        if (typeof opts.copy === 'string' && opts.copy) {
+            var p = node.querySelector('p.text-slate-300');
+            if (p) p.textContent = opts.copy;
+        }
+        var btn = node.querySelector('#' + prefix + 'Btn');
+        if (btn && typeof opts.buttonLabel === 'string' && opts.buttonLabel && !btn.disabled) {
+            btn.textContent = opts.buttonLabel;
+        }
+        if (btn && typeof opts.buttonLabel === 'string' && opts.buttonLabel) {
+            btn.setAttribute('data-default-label', opts.buttonLabel);
+        }
+    }
+
     function readValue(maybeFn, fallback) {
         try {
             if (typeof maybeFn === 'function') return maybeFn();
@@ -89,32 +109,38 @@
                 form.classList.add('hidden');
                 if (ok) ok.classList.remove('hidden');
                 if (typeof window.gtag === 'function') {
-                    window.gtag('event', 'generate_lead', {
+                    var leadParams = {
                         lead_source: opts.leadSource || opts.tool || 'tool',
                         tool: opts.tool || ''
-                    });
+                    };
+                    var rblStatus = readValue(opts.getRblStatus, opts.rblStatus);
+                    if (rblStatus) leadParams.rbl_status = String(rblStatus);
+                    window.gtag('event', 'generate_lead', leadParams);
                 }
             }).catch(function () {
                 if (err) err.classList.remove('hidden');
             }).then(function () {
                 btn.disabled = false;
-                btn.textContent = prev || 'Quiero el detalle';
+                btn.textContent = prev || btn.getAttribute('data-default-label') || 'Quiero el detalle';
             });
         });
     }
 
     function mount(container, opts) {
         if (!container) return null;
+        opts = opts || {};
         var existing = container.querySelector('[data-tool-lead]');
         if (existing) {
-            bind(existing, opts || {});
+            bind(existing, opts);
+            applyCopy(existing, opts);
             return existing;
         }
         var holder = document.createElement('div');
-        holder.innerHTML = leadMarkup(opts || {});
+        holder.innerHTML = leadMarkup(opts);
         var node = holder.firstElementChild;
         container.appendChild(node);
-        bind(node, opts || {});
+        bind(node, opts);
+        applyCopy(node, opts);
         return node;
     }
 
