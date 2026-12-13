@@ -231,6 +231,7 @@
                         <div id="rblBadge" class="px-3 py-1 rounded-full text-xs font-bold self-start"></div>
                     </div>
                     <p id="rblSummary" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+                    <div id="rblLeadSlot"></div>
                     <div id="rblTableWrap" class="space-y-4"></div>
                     <div class="mt-6 p-5 rounded-xl bg-slate-900/60 border border-white/10">
                         <h3 class="text-white font-bold mb-2">Una revisión es una foto del momento</h3>
@@ -386,8 +387,50 @@
     <!-- /chrome:footer -->
 <script src="/rbl-check.js?v=1"></script>
 <script src="/notify.js?v=3"></script>
-    <script src="/tool-lead.js?v=2"></script>
+    <script src="/tool-lead.js?v=3"></script>
 <script>
+var rblLastStatus = '';
+var RBL_LEAD_COPY = {
+    listed: {
+        title: 'Tu IP aparece en lista negra: recibe la guía de remoción',
+        copy: 'Déjanos tu correo y te contactamos con el detalle de qué lista te marcó y los pasos para pedir la remoción.',
+        button: 'Quiero la guía de remoción'
+    },
+    clean: {
+        title: 'Hoy estás limpio, pero es una foto del momento',
+        copy: 'Déjanos tu correo y vemos cómo monitorear tus IP cada hora en estas 6 listas.',
+        button: 'Quiero monitoreo continuo'
+    },
+    partial: {
+        title: 'Sin listados confirmados, pero es una foto del momento',
+        copy: 'Déjanos tu correo y vemos cómo monitorear tus IP cada hora en estas 6 listas.',
+        button: 'Quiero monitoreo continuo'
+    }
+};
+function trackRblEvent(name, params) {
+    try {
+        if (typeof window.gtag === 'function') window.gtag('event', name, params);
+    } catch (e) { /* la medición nunca debe romper la herramienta */ }
+}
+function updateRblCalendly(leadNode, show) {
+    var link = leadNode.querySelector('[data-rbl-calendly]');
+    if (!show) {
+        if (link && link.parentNode) link.parentNode.removeChild(link);
+        return;
+    }
+    if (link) return;
+    link = document.createElement('a');
+    link.setAttribute('data-rbl-calendly', '1');
+    link.href = 'https://calendly.com/alfredo-inboxseguro/30min';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'inline-block mt-3 text-sm text-blue-400 hover:underline';
+    link.textContent = 'O agenda un diagnóstico de 30 min';
+    link.addEventListener('click', function () {
+        trackRblEvent('cta_calendly', { tool_name: 'verificar-lista-negra', rbl_status: rblLastStatus, cta_location: 'rbl_lead' });
+    });
+    leadNode.appendChild(link);
+}
 function showRblError(message) {
     var box = document.getElementById('rblError');
     if (!message) { box.textContent = ''; box.classList.add('hidden'); return; }
@@ -433,6 +476,8 @@ document.getElementById('rblForm').addEventListener('submit', async function (ev
         document.getElementById('rblTarget').textContent = data.input;
         var badge = document.getElementById('rblBadge');
         var summary = document.getElementById('rblSummary');
+        var rblStatus = 'no_ip';
+        var listedCount = 0;
         if (!data.rows.length) {
             badge.textContent = 'Sin IP';
             badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start bg-slate-500/20 text-slate-200';
@@ -442,6 +487,8 @@ document.getElementById('rblForm').addEventListener('submit', async function (ev
             data.rows.forEach(function (r) { all = all.concat(r.results); });
             var listed = all.filter(function (r) { return r.status === 'listed'; }).length;
             var unknown = all.filter(function (r) { return r.status === 'unknown'; }).length;
+            listedCount = listed;
+            rblStatus = listed ? 'listed' : (unknown ? 'partial' : 'clean');
             if (listed) {
                 badge.textContent = listed + (listed === 1 ? ' listado' : ' listados');
                 badge.className = 'px-3 py-1 rounded-full text-xs font-bold self-start bg-red-500/20 text-red-300';
@@ -493,14 +540,31 @@ document.getElementById('rblForm').addEventListener('submit', async function (ev
             results: rblNotifyResults
         });
         results.classList.remove('hidden');
-                if (window.InboxSeguroToolLead) window.InboxSeguroToolLead.mount(results, {
-                    tool: 'Verificar lista negra',
-                    idPrefix: 'rblLead',
-                    leadSource: 'rblLead',
-                    getDomain: function () { return data.input; },
-                    getScore: function () { return badge.textContent; },
-                    getResults: function () { return rblNotifyResults; }
-                });
+        rblLastStatus = rblStatus;
+        trackRblEvent('rbl_result', { tool_name: 'verificar-lista-negra', rbl_status: rblStatus, listed_count: listedCount });
+        var leadSlot = document.getElementById('rblLeadSlot') || results;
+        if (window.InboxSeguroToolLead) {
+            var leadCopy = RBL_LEAD_COPY[rblStatus] || null;
+            var leadNode = window.InboxSeguroToolLead.mount(leadSlot, {
+                tool: 'Verificar lista negra',
+                idPrefix: 'rblLead',
+                leadSource: 'rblLead',
+                getDomain: function () { return data.input; },
+                getScore: function () { return badge.textContent; },
+                getResults: function () { return rblNotifyResults; },
+                getRblStatus: function () { return rblLastStatus; },
+                title: leadCopy ? leadCopy.title : '',
+                copy: leadCopy ? leadCopy.copy : '',
+                buttonLabel: leadCopy ? leadCopy.button : ''
+            });
+            if (leadNode) {
+                updateRblCalendly(leadNode, rblStatus === 'listed');
+                var leadForm = leadNode.querySelector('form');
+                if (!leadForm || !leadForm.classList.contains('hidden')) {
+                    trackRblEvent('tool_lead_view', { tool_name: 'verificar-lista-negra', rbl_status: rblStatus });
+                }
+            }
+        }
         if (typeof window.trackCheckerSubmit === 'function') window.trackCheckerSubmit('rbl');
         if (typeof window.trackCheckerOutcome === 'function') window.trackCheckerOutcome('rbl', 'success');
     } catch (err) {
