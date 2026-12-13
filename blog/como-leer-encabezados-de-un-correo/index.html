@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo leer los encabezados de un correo | InboxSeguro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="description" content="Cómo ver los encabezados de un correo en Gmail y Outlook, encontrar la IP que lo envió y leer los resultados de SPF, DKIM y DMARC sin adivinar.">
+    <link rel="canonical" href="https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="InboxSeguro">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:url" content="https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/">
+    <meta property="og:title" content="Cómo leer los encabezados de un correo | InboxSeguro">
+    <meta property="og:description" content="Cómo ver los encabezados de un correo en Gmail y Outlook, encontrar la IP que lo envió y leer los resultados de SPF, DKIM y DMARC sin adivinar.">
+    <meta property="og:image" content="https://www.inboxseguro.com/blog/covers/como-leer-encabezados-de-un-correo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cómo leer los encabezados de un correo | InboxSeguro">
+    <meta name="twitter:description" content="Cómo ver los encabezados de un correo en Gmail y Outlook, encontrar la IP que lo envió y leer los resultados de SPF, DKIM y DMARC sin adivinar.">
+    <meta name="twitter:image" content="https://www.inboxseguro.com/blog/covers/como-leer-encabezados-de-un-correo.png">
+    <link rel="alternate" type="application/rss+xml" title="Blog InboxSeguro" href="https://www.inboxseguro.com/blog/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
+    <link rel="stylesheet" href="/styles.css?v=1.0.8">
+    <link rel="stylesheet" href="/blog.css?v=1.2.3">
+    
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Cómo leer los encabezados de un correo",
+  "description": "Cómo ver los encabezados de un correo en Gmail y Outlook, encontrar la IP que lo envió y leer los resultados de SPF, DKIM y DMARC sin adivinar.",
+  "datePublished": "2026-12-10",
+  "dateModified": "2026-12-10",
+  "author": {
+    "@type": "Organization",
+    "name": "InboxSeguro"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "InboxSeguro",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.inboxseguro.com/logo.png"
+    }
+  },
+  "image": [
+    "https://www.inboxseguro.com/blog/covers/como-leer-encabezados-de-un-correo.png"
+  ],
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/"
+  },
+  "url": "https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://www.inboxseguro.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://www.inboxseguro.com/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cómo leer los encabezados de un correo",
+      "item": "https://www.inboxseguro.com/blog/como-leer-encabezados-de-un-correo/"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Dónde veo el encabezado completo de un correo en Gmail?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Según la ayuda de Gmail, abre el correo en Gmail desde la computadora, haz clic en Más al lado de Responder y elige Mostrar original. La cabecera completa se abre en una ventana nueva y puedes copiarla con Copiar en el portapapeles."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué línea Received tiene la IP que envió el correo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "La que agregó el servidor del destinatario al recibir el mensaje desde fuera. Según la RFC 5321 (sección 4.4), cada servidor agrega su línea Received al inicio y esa línea debería incluir la IP de quien se conectó. Por eso se leen de abajo hacia arriba y la IP está en la parte from de esa línea."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué significa dmarc=fail si SPF y DKIM dicen pass?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Que ninguno de los dos pasó con un dominio alineado con el del From. Según la RFC 7489 (sección 4.2), DMARC pasa solo si SPF o DKIM dan pass con un dominio alineado. Si smtp.mailfrom y header.d son de tu plataforma de envío y no de tu dominio, DMARC puede fallar aunque ambos pasen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Puedo confiar en cualquier línea Authentication-Results?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. La RFC 8601 indica que cada línea empieza con el identificador del servicio que hizo la revisión y que solo deberías usar las que agregó tu propio proveedor. Una línea agregada fuera de tu proveedor puede ser falsa."
+      }
+    }
+  ]
+}
+</script>
+
+
+</head>
+<body class="bg-white text-slate-800 antialiased relative min-h-screen flex flex-col">
+<!-- chrome:nav -->
+    <div data-nosnippet>
+    <nav class="fixed w-full z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+
+                <a href="/" class="flex items-center gap-1.5 cursor-pointer">
+                    <img src="/logo.png" alt=""
+                        class="h-8 md:h-9 w-auto object-contain">
+                    <span class="flex items-baseline gap-0.5 leading-none font-bold text-white select-none">
+                        <span class="text-lg md:text-xl">Inbox<span class="text-brand-600">Seguro</span></span>
+                        <sup class="text-brand-600 text-[0.6rem] font-bold relative top-[-0.8em]">TM</sup>
+                    </span>
+                </a>
+
+                <div class="hidden lg:flex items-center text-sm font-medium" style="gap:0.85rem">
+                    <a href="/como-funciona" class="text-slate-300 hover:text-white transition-colors whitespace-nowrap">Cómo funciona</a>
+                    <a href="/plataforma" class="text-slate-300 hover:text-white transition-colors">Plataforma</a>
+                    <a href="/precios" class="text-slate-300 hover:text-white transition-colors">Precios</a>
+                    <a href="/herramientas" class="text-slate-300 hover:text-white transition-colors">Herramientas</a>
+                    <a href="/blog/" class="text-slate-300 hover:text-white transition-colors">Blog</a>
+
+                                        <!-- Dropdown Recursos -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-slate-300 hover:text-white transition-colors focus:outline-none py-2 cursor-pointer">
+                            <span>Recursos</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:rotate-180 text-slate-400 group-hover:text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 mt-1 w-[480px] rounded-xl bg-white border border-slate-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-4 grid grid-cols-2 gap-4">
+                            <!-- Columna 1: Herramientas gratis -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Herramientas gratis</span>
+                                <div class="space-y-1">
+                                    <a href="/domain-checker" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Chequeo de seguridad</span>
+                                    </a>
+                                    <a href="/quien-puede-enviar-correos" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Verificador de remitentes</span>
+                                    </a>
+                                    <a href="/verificar-lista-negra" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Verificador de listas negras</span>
+                                    </a>
+                                    <a href="/inboxscore" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>InboxScore</span>
+                                    </a>
+                                    <a href="/herramientas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Todas las herramientas</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Columna 2: Aprender -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Aprender</span>
+                                <div class="space-y-1">
+                                    <a href="/guias" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guías de configuración</span>
+                                    </a>
+                                    <a href="/glosario/" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Glosario DNS</span>
+                                    </a>
+                                    <a href="/dmarc-para-empresas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guía DMARC para empresas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/contacto" class="text-slate-300 hover:text-white transition-colors">Contacto</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="hidden md:block whitespace-nowrap text-sm font-medium text-slate-300 hover:text-white transition-colors">Acceso Clientes</a>
+                    <a href="/precios"
+                        class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors" data-seo-event="cta_precios">Ver planes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min"
+                        target="_blank" rel="noopener" data-seo-event="cta_demo_calendly"
+                        onclick="if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 md:px-5 md:py-2.5 rounded-lg text-sm font-semibold shadow-lg transition-colors">Agendar demo</a>
+                    <!-- Hamburger -->
+                    <button id="menuBtn" onclick="toggleMobileMenu()"
+                        class="lg:hidden p-2 text-slate-300 hover:text-white cursor-pointer">
+                        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-lg">
+            <div class="px-4 py-4 space-y-1">
+                <a href="/como-funciona" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Cómo funciona</a>
+                <a href="/plataforma" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Plataforma</a>
+                <a href="/precios" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Precios</a>
+                <a href="/herramientas" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Herramientas</a>
+                <a href="/blog/" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Blog</a>
+
+                <!-- Recursos: Aprender (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-blue-500 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Aprender</span>
+                    <a href="/guias" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guías de configuración</a>
+                    <a href="/glosario/" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Glosario DNS</a>
+                    <a href="/dmarc-para-empresas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guía DMARC para empresas</a>
+                </div>
+
+                <!-- Recursos: Herramientas gratis (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-brand-600 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Herramientas gratis</span>
+                    <a href="/domain-checker" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Chequeo de seguridad</a>
+                    <a href="/quien-puede-enviar-correos" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Verificador de remitentes</a>
+                    <a href="/verificar-lista-negra" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Verificador de listas negras</a>
+                    <a href="/inboxscore" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">InboxScore</a>
+                    <a href="/herramientas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Todas las herramientas</a>
+                </div>
+
+                <a href="/contacto" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Contacto</a>
+                <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Acceso Clientes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener" onclick="closeMobileMenu(); if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Agendar demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+    <!-- /chrome:nav -->
+<main class="flex-grow">
+
+<article class="blog-article">
+    <header class="blog-article-hero">
+        <div class="blog-article-hero-inner">
+            <nav class="blog-breadcrumbs blog-breadcrumbs--on-dark" aria-label="Miga de pan">
+                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>Cómo leer los encabezados de un correo
+            </nav>
+            <span class="blog-chip blog-chip--on-dark">Entregabilidad</span>
+            <h1 class="blog-article-h1">Cómo leer los encabezados de un correo</h1>
+            <p class="blog-meta blog-meta--on-dark">
+                <time datetime="2026-12-10" data-updated="2026-12-10">
+                    10 de diciembre de 2026
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>9 min de lectura</span>
+                
+            </p>
+            
+            <div class="blog-listen" data-nosnippet>
+                <p class="blog-listen-label" id="blog-listen-label-como-leer-encabezados-de-un-correo">
+                    Escuchar este artículo · 10:28
+                </p>
+                <audio
+                    class="blog-listen-audio"
+                    controls
+                    preload="none"
+                    controlslist="nodownload"
+                    aria-labelledby="blog-listen-label-como-leer-encabezados-de-un-correo"
+                >
+                    <source src="/blog/como-leer-encabezados-de-un-correo/audio.mp3" type="audio/mpeg">
+                    Tu navegador no admite audio HTML5.
+                </audio>
+            </div>
+            
+        </div>
+    </header>
+
+    <div class="blog-article-body blog-article-body--with-toc">
+        
+        <details class="blog-toc blog-toc--mobile">
+            <summary class="blog-toc-summary">Contenido</summary>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-el-encabezado-de-un-correo-y-para-que-sirve">Qué es el encabezado de un correo y para qué sirve</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ver-los-encabezados-de-un-correo">Cómo ver los encabezados de un correo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#en-gmail">En Gmail</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#en-outlook">En Outlook</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-leer-las-lineas-received">Cómo leer las líneas Received</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#se-leen-de-abajo-hacia-arriba">Se leen de abajo hacia arriba</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#como-encontrar-la-ip-que-envio-el-correo">Cómo encontrar la IP que envió el correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-leer-authentication-results">Cómo leer Authentication-Results</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#que-significa-cada-resultado">Qué significa cada resultado</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-caso-que-mas-confunde-spf-y-dkim-pasan-dmarc-falla">El caso que más confunde: SPF y DKIM pasan, DMARC falla</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#las-lineas-arc">Las líneas ARC</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#encabezados-de-microsoft-365">Encabezados de Microsoft 365</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#que-hacer-con-lo-que-encuentras">Qué hacer con lo que encuentras</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </details>
+        
+
+        <div class="blog-article-main">
+            <div class="blog-prose">
+                
+                <div class="blog-summary" role="note" aria-label="Respuesta corta">
+                    <p><strong>Respuesta corta:</strong> El encabezado de un correo es la parte oculta del mensaje que registra por qué servidores pasó y cómo se autenticó. En Gmail se ve con Más &gt; Mostrar original; en Outlook, con Más acciones &gt; Ver &gt; Detalles del mensaje o, en Outlook clásico, con Archivo &gt; Propiedades. Las líneas Received se agregan siempre arriba, así que se leen de abajo hacia arriba, y la que agregó el servidor del destinatario muestra la IP que entregó el correo. La línea Authentication-Results muestra el resultado de SPF, DKIM y DMARC y el dominio que evaluó cada uno.</p>
+                </div>
+                
+                <p>Un cliente dice que tu correo le llegó a spam, o un rebote dice que tu IP está bloqueada, y no sabes desde qué servidor salió el mensaje. La respuesta casi siempre está en el <strong>encabezado</strong> del correo: una parte que tu programa de correo no muestra, pero que registra por dónde pasó el mensaje y si SPF, DKIM y DMARC lo aprobaron.</p>
+<blockquote>
+<p><strong>¿Tienes prisa?</strong> Si ya tienes la IP de envío, revísala con el <a href="/verificar-lista-negra">verificador de listas negras</a>.</p>
+</blockquote>
+<h2  id="que-es-el-encabezado-de-un-correo-y-para-que-sirve">Qué es el encabezado de un correo y para qué sirve</h2>
+<p>Según la RFC 5322, un correo tiene dos partes: el <strong>encabezado</strong> y el <strong>cuerpo</strong>, separados por una línea vacía. El encabezado es una lista de campos, cada uno con un nombre, dos puntos y un valor (sección 2.2). Algunos los ves siempre, como <code>From</code>, <code>To</code> o <code>Subject</code>. Otros quedan ocultos.</p>
+<p>Según Microsoft, el encabezado trae detalles como quién envió el mensaje y los servidores por los que pasó hasta llegar al destinatario, y sirve para detectar si la dirección real del remitente es distinta de la que aparece.</p>
+<p>Para una empresa, el encabezado sirve para tres cosas:</p>
+<ul>
+<li><strong>Encontrar la IP</strong> del servidor que entregó el correo, para revisarla en listas negras.</li>
+<li><strong>Ver si SPF, DKIM y DMARC pasaron</strong>, y con qué dominio.</li>
+<li><strong>Distinguir un correo legítimo de uno que suplanta</strong> tu dominio.</li>
+</ul>
+<h2  id="como-ver-los-encabezados-de-un-correo">Cómo ver los encabezados de un correo</h2>
+<h3  id="en-gmail">En Gmail</h3>
+<p>Según la ayuda de Gmail:</p>
+<ol>
+<li>Abre Gmail en la computadora y abre el correo.</li>
+<li>Al lado de <strong>Responder</strong>, haz clic en <strong>Más</strong> y luego en <strong>Mostrar original</strong>.</li>
+<li>La cabecera completa se abre en una ventana nueva. Haz clic en <strong>Copiar en el portapapeles</strong> si quieres analizarla.</li>
+</ol>
+<p>Google sugiere pegarla en <a href="https://toolbox.googleapps.com/apps/messageheader/">Messageheader</a>, de la Caja de herramientas de Google Admin, y hacer clic en <strong>Analizar la cabecera anterior</strong> para verla ordenada.</p>
+<h3  id="en-outlook">En Outlook</h3>
+<p>La página de soporte de Microsoft da estos pasos:</p>
+<ul>
+<li><strong>Nuevo Outlook para Windows, Outlook en la web y Outlook.com:</strong> selecciona el botón <strong>Más acciones</strong> en la parte superior del mensaje y luego <strong>Ver &gt; Detalles del mensaje</strong>.</li>
+<li><strong>Outlook clásico para Windows:</strong> abre el mensaje con doble clic (fuera del panel de lectura) y ve a <strong>Archivo &gt; Propiedades</strong>. El encabezado aparece en el cuadro <strong>Encabezados de Internet</strong>. Microsoft sugiere copiarlo con Ctrl+C y pegarlo en el Bloc de notas para verlo completo.</li>
+</ul>
+<p>Para revisar el correo que <strong>tú envías</strong>, mándate un mensaje de prueba a una cuenta de Gmail o de Outlook.com y abre ahí el encabezado.</p>
+<h2  id="como-leer-las-lineas-received">Cómo leer las líneas Received</h2>
+<h3  id="se-leen-de-abajo-hacia-arriba">Se leen de abajo hacia arriba</h3>
+<p>Según la RFC 5321 (sección 4.4), cada servidor que recibe el mensaje debe agregar una línea <code>Received</code> <strong>al inicio</strong>. Ningún servidor puede cambiar, borrar ni reordenar las líneas anteriores. Resultado: la línea de más arriba es la más reciente y la de más abajo, la más antigua. Para seguir el viaje del correo desde el origen, lee de abajo hacia arriba.</p>
+<p>La misma sección indica que la parte <code>from</code> de cada línea debería traer el nombre con que se presentó el servidor que se conectó y su IP, tomada de la conexión.</p>
+<h3  id="como-encontrar-la-ip-que-envio-el-correo">Cómo encontrar la IP que envió el correo</h3>
+<p>Un ejemplo ficticio y simplificado:</p>
+<pre><code>Received: from mail.ejemplo.cl (mail.ejemplo.cl [203.0.113.25])
+        by mx.example.com; Thu, 3 Dec 2026 10:15:02 -0300
+Received: from [192.0.2.44]
+        by mail.ejemplo.cl; Thu, 3 Dec 2026 10:15:01 -0300
+</code></pre>
+<ul>
+<li>La línea de abajo muestra el primer paso: el equipo <code>192.0.2.44</code> entregó el mensaje al servidor de correo de la empresa, <code>mail.ejemplo.cl</code>.</li>
+<li>La línea de arriba la agregó <code>mx.example.com</code>, el servidor del destinatario. Anotó que recibió el correo desde <code>203.0.113.25</code>.</li>
+</ul>
+<p>Esa segunda IP, la que aparece en el <code>from</code> de la línea que agregó el servidor del destinatario, es la que entregó tu correo y la que debes <a href="/blog/como-saber-si-mi-ip-esta-en-lista-negra/">revisar en listas negras</a>. Si el destinatario agregó varias líneas internas, busca la primera en la que uno de sus servidores recibió el correo desde fuera.</p>
+<blockquote>
+<p><strong>Advertencia:</strong> las líneas que agregaron servidores fuera del proveedor del destinatario pueden ser falsas. La RFC 5321 (sección 7.1) advierte que es posible armar mensajes que hagan creer a quien los recibe que vienen de otro lugar.</p>
+</blockquote>
+<h2  id="como-leer-authentication-results">Cómo leer Authentication-Results</h2>
+<p>El campo <code>Authentication-Results</code>, definido en la RFC 8601, lo agrega el servidor que recibe el correo para dejar el resultado de cada revisión. Un ejemplo ficticio:</p>
+<pre><code>Authentication-Results: mx.example.com;
+       spf=pass smtp.mailfrom=ejemplo.cl;
+       dkim=pass header.d=ejemplo.cl;
+       dmarc=pass header.from=ejemplo.cl
+</code></pre>
+<p>El primer dato, <code>mx.example.com</code>, identifica al servicio que hizo la revisión (RFC 8601, sección 2.5). Después viene un resultado por método. Microsoft documenta qué indica cada dominio:</p>
+<ul>
+<li><strong><code>smtp.mailfrom</code>:</strong> el dominio de la dirección <code>MAIL FROM</code> (también llamada remitente del sobre o <code>5321.MailFrom</code>). Es el que evalúa SPF y adonde llegan los rebotes.</li>
+<li><strong><code>header.d</code>:</strong> el dominio que firmó con DKIM. La RFC 6376 lo llama SDID (sección 2.5). En el DNS de ese dominio se busca la clave pública.</li>
+<li><strong><code>header.from</code>:</strong> el dominio del <code>From</code> que ve el destinatario. Es el que evalúa DMARC.</li>
+</ul>
+<h3  id="que-significa-cada-resultado">Qué significa cada resultado</h3>
+<p>Para SPF, la RFC 8601 (sección 2.7.2) usa los resultados de la RFC 7208 (sección 2.6):</p>
+<table>
+<thead>
+<tr>
+<th>Resultado</th>
+<th>Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pass</code></td>
+<td>La IP está autorizada a enviar con ese dominio.</td>
+</tr>
+<tr>
+<td><code>fail</code></td>
+<td>El dominio declara que la IP no está autorizada.</td>
+</tr>
+<tr>
+<td><code>softfail</code></td>
+<td>El dominio dice que la IP probablemente no está autorizada, sin una política más estricta.</td>
+</tr>
+<tr>
+<td><code>neutral</code></td>
+<td>El dominio declaró explícitamente que no afirma si la IP está autorizada.</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>No había dominio válido que revisar o no se encontró registro SPF.</td>
+</tr>
+<tr>
+<td><code>temperror</code></td>
+<td>Error temporal, normalmente de DNS. Un reintento podría funcionar.</td>
+</tr>
+<tr>
+<td><code>permerror</code></td>
+<td>El registro publicado no se pudo interpretar. Hay que corregirlo en el DNS.</td>
+</tr>
+</tbody>
+</table>
+<p>Para DKIM, la RFC 8601 (sección 2.7.1) define <code>none</code> (el mensaje no venía firmado), <code>pass</code> (la firma se verificó), <code>fail</code> (la firma no pasó la verificación), <code>temperror</code> (error transitorio, por ejemplo al obtener la clave pública) y <code>permerror</code> (error que un reintento no va a resolver).</p>
+<p>Para DMARC, Microsoft documenta <code>pass</code>, <code>fail</code> y <code>none</code> (el dominio no publica registro DMARC), además de <code>bestguesspass</code>, un valor propio de Microsoft: el dominio no tiene registro DMARC, pero el mensaje lo habría pasado si lo tuviera.</p>
+<h3  id="el-caso-que-mas-confunde-spf-y-dkim-pasan-dmarc-falla">El caso que más confunde: SPF y DKIM pasan, DMARC falla</h3>
+<pre><code>Authentication-Results: mx.example.com;
+       spf=pass smtp.mailfrom=boletin.example.com;
+       dkim=pass header.d=example.com;
+       dmarc=fail header.from=ejemplo.cl
+</code></pre>
+<p>SPF y DKIM pasan, pero con <code>example.com</code>, el dominio de una plataforma de envío, no con <code>ejemplo.cl</code>. Según la RFC 7489 (sección 4.2), DMARC pasa solo si SPF o DKIM dan <code>pass</code> <strong>con un dominio alineado</strong> con el del <code>From</code>. En modo relajado, alineado significa que ambos comparten el mismo dominio organizacional (sección 3.1). Aquí ninguno lo está, así que DMARC falla. Revisa el concepto en el <a href="/glosario/alineacion-dmarc/">glosario: alineación DMARC</a>.</p>
+<blockquote>
+<p><strong>Ojo:</strong> según la RFC 8601 (secciones 2.5 y 5), el identificador del inicio sirve para decidir si confiar en la línea. Si ves varias <code>Authentication-Results</code>, usa la que agregó el servidor del destinatario.</p>
+</blockquote>
+<h3  id="las-lineas-arc">Las líneas ARC</h3>
+<p>Si el correo pasó por un reenvío o una lista de distribución, puedes ver campos <code>ARC-Authentication-Results</code>, <code>ARC-Message-Signature</code> y <code>ARC-Seal</code>. Son parte de ARC, un protocolo experimental (RFC 8617) que deja una &ldquo;cadena de custodia&rdquo;: permite que cada servidor que maneja el mensaje vea quién lo manejó antes y cuál fue el resultado de autenticación en cada paso.</p>
+<h2  id="encabezados-de-microsoft-365">Encabezados de Microsoft 365</h2>
+<p>Cuando el destinatario usa Microsoft 365, Microsoft documenta campos adicionales:</p>
+<ul>
+<li><strong><code>compauth</code></strong> (en <code>Authentication-Results</code>): la autenticación compuesta. Microsoft combina SPF, DKIM, DMARC y otras partes del mensaje para decidir si está autenticado, tomando como base el dominio del <code>From</code>. Va acompañado de <code>reason</code>, un código de tres dígitos. Por ejemplo, <code>reason=000</code> indica que el mensaje falló DMARC con política <code>p=quarantine</code> o <code>p=reject</code>. Microsoft aclara que un mensaje con <code>compauth=fail</code> igual puede entregarse si otras evaluaciones no lo ven sospechoso.</li>
+<li><strong><code>X-Forefront-Antispam-Report</code>:</strong> pares de campo y valor separados por punto y coma. <code>CIP</code> es la IP que se conectó; <code>SFV:SPM</code> indica que el filtro lo marcó como spam y <code>SFV:NSPM</code>, que no; <code>CAT</code> dice qué tipo de política se aplicó, como <code>SPOOF</code> (suplantación) o <code>PHSH</code> (phishing).</li>
+</ul>
+<h2  id="que-hacer-con-lo-que-encuentras">Qué hacer con lo que encuentras</h2>
+<ol>
+<li><strong>Si encontraste la IP de envío</strong>, consúltala en el <a href="/verificar-lista-negra">verificador de listas negras</a>. La guía <a href="/blog/como-saber-si-mi-ip-esta-en-lista-negra/">cómo saber si mi IP está en lista negra</a> explica qué hacer si aparece.</li>
+<li><strong>Si SPF dice <code>softfail</code>, <code>fail</code> o <code>permerror</code></strong>, revisa tu registro con el <a href="/spf-checker">verificador SPF</a>: lee el registro y cuenta las consultas DNS frente al límite de 10. Los pasos están en <a href="/blog/como-verificar-spf-de-tu-dominio/">cómo verificar el SPF de tu dominio</a>.</li>
+<li><strong>Si DKIM dice <code>none</code> o <code>fail</code></strong>, toma el selector del campo <code>DKIM-Signature</code> (<code>s=</code>) y revísalo con el <a href="/dkim-checker">verificador DKIM</a>. Más detalle en <a href="/blog/como-verificar-dkim-de-tu-dominio/">cómo verificar DKIM</a> y en el <a href="/glosario/selector-dkim/">glosario: selector DKIM</a>.</li>
+<li><strong>Si DMARC dice <code>none</code> o <code>fail</code></strong>, revisa la política publicada con el <a href="/dmarc-checker">verificador DMARC</a> y lee <a href="/blog/que-es-dmarc-como-activarlo/">qué es DMARC y cómo activarlo</a>.</li>
+<li><strong>Si además hubo un rebote</strong>, compara con los errores <a href="/blog/error-550-5-7-26-gmail-dmarc/">550 5.7.26 de Gmail</a> y <a href="/blog/error-550-5-7-515-outlook/">550 5.7.515 de Outlook</a>.</li>
+<li><strong>Si el <code>From</code> muestra tu dominio pero tú no enviaste ese correo</strong>, revisa <a href="/blog/como-saber-si-suplantan-tu-dominio/">cómo saber si suplantan tu dominio</a>.</li>
+</ol>
+<h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
+<p>Un encabezado te muestra un solo correo. Para ver el panorama de tu dominio, la plataforma InboxSeguro:</p>
+<ul>
+<li>Te muestra qué sistemas envían correo con tu dominio y te permite asignar un responsable a cada uno.</li>
+<li>Te guía para avanzar con DMARC de <code>p=none</code> a <code>quarantine</code> y <code>reject</code> sin cortar correos legítimos.</li>
+<li>Muestra el estado DNS de SPF, DKIM, DMARC, BIMI, MTA-STS y RUA.</li>
+<li>Detecta posibles suplantaciones de tu dominio.</li>
+<li>Revisa cada hora 6 listas negras.</li>
+</ul>
+<p>Para empezar, revisa gratis la IP que encontraste con el <a href="/verificar-lista-negra">verificador de listas negras</a>.</p>
+<h2  id="fuentes">Fuentes</h2>
+<ul>
+<li><a href="https://support.google.com/mail/answer/29436?hl=es">Ayuda de Gmail: Rastrear un correo mediante su cabecera completa</a>.</li>
+<li><a href="https://toolbox.googleapps.com/apps/messageheader/">Caja de herramientas de Google Admin: Messageheader</a>.</li>
+<li><a href="https://support.microsoft.com/es-es/office/ver-encabezados-de-mensajes-de-internet-en-outlook-cd039382-dc6e-4264-ac74-c048563d212c">Microsoft Support: Ver encabezados de mensajes de Internet en Outlook</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/defender-office-365/message-headers-eop-mdo">Microsoft Learn: Anti-spam message headers in Microsoft 365</a>.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5321">RFC 5321: Simple Mail Transfer Protocol</a>, secciones 4.4 y 7.1.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5322">RFC 5322: Internet Message Format</a>, secciones 2.1, 2.2 y 3.6.7.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8601">RFC 8601: Message Header Field for Indicating Message Authentication Status</a>, secciones 2.5, 2.7.1, 2.7.2 y 5.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7208">RFC 7208: SPF</a>, sección 2.6.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6376">RFC 6376: DKIM Signatures</a>, sección 2.5.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7489">RFC 7489: DMARC</a>, secciones 3.1 y 4.2.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8617">RFC 8617: The Authenticated Received Chain (ARC) Protocol</a>.</li>
+</ul>
+                
+                <section class="blog-faq" aria-labelledby="preguntas-frecuentes">
+                    <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+                    
+                    <h3>¿Dónde veo el encabezado completo de un correo en Gmail?</h3>
+                    <p>Según la ayuda de Gmail, abre el correo en Gmail desde la computadora, haz clic en Más al lado de Responder y elige Mostrar original. La cabecera completa se abre en una ventana nueva y puedes copiarla con Copiar en el portapapeles.</p>
+                    
+                    <h3>¿Qué línea Received tiene la IP que envió el correo?</h3>
+                    <p>La que agregó el servidor del destinatario al recibir el mensaje desde fuera. Según la RFC 5321 (sección 4.4), cada servidor agrega su línea Received al inicio y esa línea debería incluir la IP de quien se conectó. Por eso se leen de abajo hacia arriba y la IP está en la parte from de esa línea.</p>
+                    
+                    <h3>¿Qué significa dmarc=fail si SPF y DKIM dicen pass?</h3>
+                    <p>Que ninguno de los dos pasó con un dominio alineado con el del From. Según la RFC 7489 (sección 4.2), DMARC pasa solo si SPF o DKIM dan pass con un dominio alineado. Si smtp.mailfrom y header.d son de tu plataforma de envío y no de tu dominio, DMARC puede fallar aunque ambos pasen.</p>
+                    
+                    <h3>¿Puedo confiar en cualquier línea Authentication-Results?</h3>
+                    <p>No. La RFC 8601 indica que cada línea empieza con el identificador del servicio que hizo la revisión y que solo deberías usar las que agregó tu propio proveedor. Una línea agregada fuera de tu proveedor puede ser falsa.</p>
+                    
+                </section>
+                
+            </div>
+
+            <aside class="blog-cta" aria-label="Siguiente paso">
+                <h2>Revisa tu dominio gratis</h2>
+                <p>Usa las herramientas gratuitas para ver qué hay publicado en DNS, o agenda una demo si quieres inventario continuo de quién envía con tu dominio.</p>
+                <div class="blog-cta-tools">
+                    <a href="/spf-checker" data-seo-event="cta_spf_checker">Verificador SPF</a>
+                    <a href="/dmarc-checker" data-seo-event="cta_dmarc_checker">Verificador DMARC</a>
+                    <a href="/dkim-checker" data-seo-event="cta_dkim_checker">Verificador DKIM</a>
+                </div>
+                <div class="blog-cta-actions">
+                    <a class="blog-cta-primary" href="/domain-checker" data-seo-event="cta_domain_checker">Diagnóstico completo</a>
+                    <a class="blog-cta-secondary" href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener"
+                       data-seo-event="cta_demo_calendly" onclick="if (typeof gtag==='function') gtag('event','schedule_demo');">Agendar demo</a>
+                </div>
+            </aside>
+        </div>
+
+        
+        <nav class="blog-toc blog-toc--desktop" aria-label="Contenido del artículo">
+            <p class="blog-toc-title">Contenido</p>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-el-encabezado-de-un-correo-y-para-que-sirve">Qué es el encabezado de un correo y para qué sirve</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ver-los-encabezados-de-un-correo">Cómo ver los encabezados de un correo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#en-gmail">En Gmail</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#en-outlook">En Outlook</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-leer-las-lineas-received">Cómo leer las líneas Received</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#se-leen-de-abajo-hacia-arriba">Se leen de abajo hacia arriba</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#como-encontrar-la-ip-que-envio-el-correo">Cómo encontrar la IP que envió el correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-leer-authentication-results">Cómo leer Authentication-Results</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#que-significa-cada-resultado">Qué significa cada resultado</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#el-caso-que-mas-confunde-spf-y-dkim-pasan-dmarc-falla">El caso que más confunde: SPF y DKIM pasan, DMARC falla</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#las-lineas-arc">Las líneas ARC</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#encabezados-de-microsoft-365">Encabezados de Microsoft 365</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#que-hacer-con-lo-que-encuentras">Qué hacer con lo que encuentras</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </nav>
+        
+    </div>
+</article>
+
+</main>
+<!-- chrome:footer -->
+    <div data-nosnippet>
+    <footer class="bg-slate-950 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+                <!-- Brand & Address -->
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-1.5 mb-4">
+                        <img src="/logo.png" alt="" class="h-6 w-auto grayscale">
+                        <span class="font-bold text-white text-lg tracking-tight">
+                            Inbox<span class="text-blue-400">Seguro</span><sup class="text-[0.5rem] relative top-[-0.6em]">&trade;</sup>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                        Seguridad del correo de tu empresa: control de envíos, inventario con responsables y documento de gobernanza descargable.
+                    </p>
+                    <div class="space-y-2 text-xs text-slate-500 italic">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot w-4"></i>
+                            Santiago, Chile
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Links Quick Access -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16">
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Producto</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/como-funciona" class="hover:text-blue-400 transition-colors font-medium">Cómo funciona</a></li>
+                            <li><a href="/plataforma" class="hover:text-blue-400 transition-colors">Plataforma</a></li>
+                            <li><a href="/dmarc-para-empresas" class="hover:text-blue-400 transition-colors">DMARC para empresas</a></li>
+                            <li><a href="/precios" class="hover:text-blue-400 transition-colors">Precios</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Soluciones</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/seguridad-correo-proveedores" class="hover:text-blue-400 transition-colors">Seguridad para proveedores</a></li>
+                            <li><a href="/informe-higiene-correo-corporativo" class="hover:text-blue-400 transition-colors">Informe de higiene</a></li>
+                            <li><a href="/control-envios-dominio" class="hover:text-blue-400 transition-colors">Control de envíos</a></li>
+                            <li><a href="/suplantacion-correo-empresa" class="hover:text-blue-400 transition-colors">Detener suplantación</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Herramientas gratis</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/herramientas" class="hover:text-blue-400 transition-colors font-semibold">Todas las herramientas</a></li>
+                            <li><a href="/quien-puede-enviar-correos" class="hover:text-blue-400 transition-colors">Verificador de remitentes</a></li>
+                            <li><a href="/domain-checker" class="hover:text-blue-400 transition-colors">Chequeo de seguridad</a></li>
+                            <li><a href="/verificar-lista-negra" class="hover:text-blue-400 transition-colors">Verificador de listas negras</a></li>
+                            <li><a href="/inboxscore" class="hover:text-blue-400 transition-colors">InboxScore</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Compañía</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/blog/" class="hover:text-blue-400 transition-colors">Blog</a></li>
+                            <li><a href="/guias" class="hover:text-blue-400 transition-colors">Guías</a></li>
+                            <li><a href="/glosario/" class="hover:text-blue-400 transition-colors">Glosario</a></li>
+                            <li><a href="/faq" class="hover:text-blue-400 transition-colors">Preguntas Frecuentes</a></li>
+                            <li><a href="/terminos" class="hover:text-blue-400 transition-colors">Términos</a></li>
+                            <li><a href="/privacidad" class="hover:text-blue-400 transition-colors">Privacidad</a></li>
+                            <li><a href="https://www.linkedin.com/company/inboxseguro" target="_blank"
+                                    class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-brands fa-linkedin-in text-xs"></i> LinkedIn de la Empresa
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-xs text-slate-600">
+                    © 2026 InboxSeguro. Todos los derechos reservados. Hecho con precisión en Santiago, Chile.
+                </p>
+                <div class="flex gap-4">
+                    <a href="mailto:contacto@inboxseguro.com" class="text-slate-600 hover:text-white transition-colors">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+    <!-- /chrome:footer -->
+<script>
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+        iconClose.classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+    }
+</script>
+<script src="/analytics-config.js"></script>
+<script src="/analytics-loader.js"></script>
+<script src="/seo-analytics.js" defer></script>
+<script src="/session-cta.js" defer></script>
+</body>
+</html>
