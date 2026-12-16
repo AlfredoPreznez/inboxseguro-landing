@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMARC p=none: qué significa y cuánto dejarlo | InboxSeguro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="description" content="Qué significa DMARC p=none, qué hace y qué no hace, cuánto tiempo dejarlo según Google y Microsoft y cómo pasar a quarantine y reject sin cortar correos.">
+    <link rel="canonical" href="https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="InboxSeguro">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:url" content="https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/">
+    <meta property="og:title" content="DMARC p=none: qué significa y cuánto dejarlo | InboxSeguro">
+    <meta property="og:description" content="Qué significa DMARC p=none, qué hace y qué no hace, cuánto tiempo dejarlo según Google y Microsoft y cómo pasar a quarantine y reject sin cortar correos.">
+    <meta property="og:image" content="https://www.inboxseguro.com/blog/covers/dmarc-p-none-cuanto-tiempo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DMARC p=none: qué significa y cuánto dejarlo | InboxSeguro">
+    <meta name="twitter:description" content="Qué significa DMARC p=none, qué hace y qué no hace, cuánto tiempo dejarlo según Google y Microsoft y cómo pasar a quarantine y reject sin cortar correos.">
+    <meta name="twitter:image" content="https://www.inboxseguro.com/blog/covers/dmarc-p-none-cuanto-tiempo.png">
+    <link rel="alternate" type="application/rss+xml" title="Blog InboxSeguro" href="https://www.inboxseguro.com/blog/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
+    <link rel="stylesheet" href="/styles.css?v=1.0.8">
+    <link rel="stylesheet" href="/blog.css?v=1.2.3">
+    
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "DMARC p=none: qué significa y cuánto dejarlo",
+  "description": "Qué significa DMARC p=none, qué hace y qué no hace, cuánto tiempo dejarlo según Google y Microsoft y cómo pasar a quarantine y reject sin cortar correos.",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "author": {
+    "@type": "Organization",
+    "name": "InboxSeguro"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "InboxSeguro",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.inboxseguro.com/logo.png"
+    }
+  },
+  "image": [
+    "https://www.inboxseguro.com/blog/covers/dmarc-p-none-cuanto-tiempo.png"
+  ],
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/"
+  },
+  "url": "https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://www.inboxseguro.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://www.inboxseguro.com/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "DMARC p=none: qué significa y cuánto dejarlo",
+      "item": "https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿p=none protege mi dominio?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No por sí solo. Según Microsoft, p=none no sugiere ninguna acción para los mensajes que fallan DMARC y se usa para pruebas y ajuste. Su valor está en los reportes: te muestran qué servidores envían con tu dominio y cuáles pasan o fallan."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Cuánto tiempo dejo p=none?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Google propone comenzar con una política none durante una semana, revisando los reportes a diario, y dice que por lo general una semana basta para tener datos representativos de todos tus flujos de correo. Microsoft indica pasar a quarantine después de suficiente tiempo de monitoreo, sin fijar un plazo. La señal para avanzar es que tus propios remitentes legítimos pasen DMARC."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué pasa si salto directo a reject?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Con p=reject, según Google, los servidores receptores rechazan los mensajes que no pasan DMARC y nunca se entregan. Si algún sistema legítimo de tu empresa todavía falla, sus correos pueden perderse. Por eso Google y Microsoft recomiendan avanzar de forma gradual."
+      }
+    }
+  ]
+}
+</script>
+
+
+</head>
+<body class="bg-white text-slate-800 antialiased relative min-h-screen flex flex-col">
+<!-- chrome:nav -->
+    <div data-nosnippet>
+    <nav class="fixed w-full z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+
+                <a href="/" class="flex items-center gap-1.5 cursor-pointer">
+                    <img src="/logo.png" alt=""
+                        class="h-8 md:h-9 w-auto object-contain">
+                    <span class="flex items-baseline gap-0.5 leading-none font-bold text-white select-none">
+                        <span class="text-lg md:text-xl">Inbox<span class="text-brand-600">Seguro</span></span>
+                        <sup class="text-brand-600 text-[0.6rem] font-bold relative top-[-0.8em]">TM</sup>
+                    </span>
+                </a>
+
+                <div class="hidden lg:flex items-center text-sm font-medium" style="gap:0.85rem">
+                    <a href="/como-funciona" class="text-slate-300 hover:text-white transition-colors whitespace-nowrap">Cómo funciona</a>
+                    <a href="/plataforma" class="text-slate-300 hover:text-white transition-colors">Plataforma</a>
+                    <a href="/precios" class="text-slate-300 hover:text-white transition-colors">Precios</a>
+                    <a href="/herramientas" class="text-slate-300 hover:text-white transition-colors">Herramientas</a>
+                    <a href="/blog/" class="text-slate-300 hover:text-white transition-colors">Blog</a>
+
+                                        <!-- Dropdown Recursos -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-slate-300 hover:text-white transition-colors focus:outline-none py-2 cursor-pointer">
+                            <span>Recursos</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:rotate-180 text-slate-400 group-hover:text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 mt-1 w-[480px] rounded-xl bg-white border border-slate-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-4 grid grid-cols-2 gap-4">
+                            <!-- Columna 1: Herramientas gratis -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Herramientas gratis</span>
+                                <div class="space-y-1">
+                                    <a href="/domain-checker" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Chequeo de seguridad</span>
+                                    </a>
+                                    <a href="/quien-puede-enviar-correos" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Verificador de remitentes</span>
+                                    </a>
+                                    <a href="/verificar-lista-negra" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Verificador de listas negras</span>
+                                    </a>
+                                    <a href="/inboxscore" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>InboxScore</span>
+                                    </a>
+                                    <a href="/herramientas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Todas las herramientas</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Columna 2: Aprender -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Aprender</span>
+                                <div class="space-y-1">
+                                    <a href="/guias" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guías de configuración</span>
+                                    </a>
+                                    <a href="/glosario/" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Glosario DNS</span>
+                                    </a>
+                                    <a href="/dmarc-para-empresas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guía DMARC para empresas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/contacto" class="text-slate-300 hover:text-white transition-colors">Contacto</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="hidden md:block whitespace-nowrap text-sm font-medium text-slate-300 hover:text-white transition-colors">Acceso Clientes</a>
+                    <a href="/precios"
+                        class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors" data-seo-event="cta_precios">Ver planes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min"
+                        target="_blank" rel="noopener" data-seo-event="cta_demo_calendly"
+                        onclick="if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 md:px-5 md:py-2.5 rounded-lg text-sm font-semibold shadow-lg transition-colors">Agendar demo</a>
+                    <!-- Hamburger -->
+                    <button id="menuBtn" onclick="toggleMobileMenu()"
+                        class="lg:hidden p-2 text-slate-300 hover:text-white cursor-pointer">
+                        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-lg">
+            <div class="px-4 py-4 space-y-1">
+                <a href="/como-funciona" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Cómo funciona</a>
+                <a href="/plataforma" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Plataforma</a>
+                <a href="/precios" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Precios</a>
+                <a href="/herramientas" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Herramientas</a>
+                <a href="/blog/" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Blog</a>
+
+                <!-- Recursos: Aprender (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-blue-500 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Aprender</span>
+                    <a href="/guias" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guías de configuración</a>
+                    <a href="/glosario/" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Glosario DNS</a>
+                    <a href="/dmarc-para-empresas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guía DMARC para empresas</a>
+                </div>
+
+                <!-- Recursos: Herramientas gratis (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-brand-600 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Herramientas gratis</span>
+                    <a href="/domain-checker" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Chequeo de seguridad</a>
+                    <a href="/quien-puede-enviar-correos" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Verificador de remitentes</a>
+                    <a href="/verificar-lista-negra" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Verificador de listas negras</a>
+                    <a href="/inboxscore" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">InboxScore</a>
+                    <a href="/herramientas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Todas las herramientas</a>
+                </div>
+
+                <a href="/contacto" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Contacto</a>
+                <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Acceso Clientes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener" onclick="closeMobileMenu(); if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Agendar demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+    <!-- /chrome:nav -->
+<main class="flex-grow">
+
+<article class="blog-article">
+    <header class="blog-article-hero">
+        <div class="blog-article-hero-inner">
+            <nav class="blog-breadcrumbs blog-breadcrumbs--on-dark" aria-label="Miga de pan">
+                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>DMARC p=none: qué significa y cuánto dejarlo
+            </nav>
+            <span class="blog-chip blog-chip--on-dark">DMARC</span>
+            <h1 class="blog-article-h1">DMARC p=none: qué significa y cuánto dejarlo</h1>
+            <p class="blog-meta blog-meta--on-dark">
+                <time datetime="2026-12-14" data-updated="2026-12-14">
+                    14 de diciembre de 2026
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>9 min de lectura</span>
+                
+            </p>
+            
+            <div class="blog-listen" data-nosnippet>
+                <p class="blog-listen-label" id="blog-listen-label-dmarc-p-none-cuanto-tiempo">
+                    Escuchar este artículo · 11:28
+                </p>
+                <audio
+                    class="blog-listen-audio"
+                    controls
+                    preload="none"
+                    controlslist="nodownload"
+                    aria-labelledby="blog-listen-label-dmarc-p-none-cuanto-tiempo"
+                >
+                    <source src="/blog/dmarc-p-none-cuanto-tiempo/audio.mp3" type="audio/mpeg">
+                    Tu navegador no admite audio HTML5.
+                </audio>
+            </div>
+            
+        </div>
+    </header>
+
+    <div class="blog-article-body blog-article-body--with-toc">
+        
+        <details class="blog-toc blog-toc--mobile">
+            <summary class="blog-toc-summary">Contenido</summary>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-significa-dmarc-pnone">Qué significa DMARC p=none</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#cuando-pasa-dmarc-un-correo">Cuándo pasa DMARC un correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#que-hace-y-que-no-hace-pnone">Qué hace y qué no hace p=none</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#no-protege-contra-la-suplantacion-por-si-solo">No protege contra la suplantación por sí solo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#si-te-da-los-reportes-rua">Sí te da los reportes rua</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#gmail-acepta-pnone-para-quienes-envian-mucho">Gmail acepta p=none para quienes envían mucho</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#cuanto-tiempo-dejar-dmarc-en-pnone">Cuánto tiempo dejar DMARC en p=none</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#google-una-semana-revisando-a-diario">Google: una semana revisando a diario</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#microsoft-suficiente-tiempo">Microsoft: &amp;ldquo;suficiente tiempo&amp;rdquo;</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#lo-que-agrega-la-rfc-9989">Lo que agrega la RFC 9989</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#la-senal-para-avanzar">La señal para avanzar</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-pasar-a-quarantine-de-a-poco">Cómo pasar a quarantine de a poco</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#usar-pct-para-aplicar-la-politica-a-una-parte">Usar pct para aplicar la política a una parte</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#cuanto-tiempo-quedarse-en-quarantine">¿Cuánto tiempo quedarse en quarantine?</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#llegar-a-reject">Llegar a reject</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#nota-tecnica-pct-y-la-etiqueta-t">Nota técnica: pct y la etiqueta t</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </details>
+        
+
+        <div class="blog-article-main">
+            <div class="blog-prose">
+                
+                <div class="blog-summary" role="note" aria-label="Respuesta corta">
+                    <p><strong>Respuesta corta:</strong> DMARC p=none es la política de monitoreo: pides reportes de quién envía con tu dominio, pero no pides a los receptores que hagan nada con los correos que fallan. Google propone mantenerla una semana revisando los reportes a diario antes de pasar a quarantine para un porcentaje pequeño de mensajes; Microsoft indica subir después de suficiente tiempo de monitoreo. La señal para avanzar es que todos tus remitentes legítimos pasen DMARC con SPF o DKIM alineado.</p>
+                </div>
+                
+                <p>&ldquo;Activamos DMARC hace meses y seguimos en p=none&rdquo;. Si esa frase te suena, conviene revisar qué hace esa política y cuándo conviene cambiarla. El problema es que <strong>DMARC p=none no le pide nada a quien recibe tus correos</strong>. Si alguien envía un correo haciéndose pasar por tu empresa, con p=none te enteras por los reportes, pero el receptor no tiene instrucción tuya para frenarlo.</p>
+<p>Aquí verás qué significa p=none, cuánto tiempo dejarlo según Google y Microsoft, qué señal indica que puedes avanzar y cómo subir a quarantine y reject sin cortar correos legítimos. Para la explicación general de DMARC, empieza por la <a href="/blog/que-es-dmarc-como-activarlo/">guía completa sobre qué es DMARC y cómo activarlo</a>.</p>
+<blockquote>
+<p><strong>¿Tienes prisa?</strong> Revisa qué política DMARC tiene hoy tu dominio con el <a href="/dmarc-checker">verificador DMARC</a>.</p>
+</blockquote>
+<h2  id="que-significa-dmarc-pnone">Qué significa DMARC p=none</h2>
+<p><strong>DMARC</strong> es un registro TXT que publicas en el <strong>DNS</strong>, el sistema que guarda la información pública de tu dominio. Se publica en <code>_dmarc.ejemplo.cl</code>, empieza con <code>v=DMARC1</code> y le dice a los servidores que reciben tus correos qué hacer con los mensajes que usan tu dominio y no pasan la autenticación.</p>
+<p>La etiqueta <code>p</code> es la <strong>política</strong>. Tiene tres valores, que explicamos en el <a href="/glosario/politica-dmarc/">glosario de política DMARC</a>: <code>p=none</code> (no pide ninguna acción), <code>p=quarantine</code> (pide tratar como sospechosos los correos que fallan) y <code>p=reject</code> (pide rechazarlos).</p>
+<p>En una frase: <strong>con p=none pides reportes, pero no pides a los receptores que hagan nada con los correos que fallan.</strong> Según Microsoft, p=none no sugiere ninguna acción para los mensajes que fallan DMARC, y este valor se usa &ldquo;para pruebas y ajuste de la política DMARC&rdquo;.</p>
+<pre><code>_dmarc.ejemplo.cl  TXT  &quot;v=DMARC1; p=none; rua=mailto:reportes@ejemplo.cl&quot;
+</code></pre>
+<p>La etiqueta <code>rua</code> indica dónde quieres recibir los reportes.</p>
+<h3  id="cuando-pasa-dmarc-un-correo">Cuándo pasa DMARC un correo</h3>
+<p>Según Microsoft, un mensaje pasa DMARC si pasa la revisión de SPF o la de DKIM, y falla si fallan las dos. Además, el dominio que valida SPF o DKIM debe coincidir con el que aparece en el remitente (el campo <code>From</code>). Esa coincidencia se llama <strong>alineación</strong>.</p>
+<ul>
+<li><strong>SPF</strong> es la lista de servidores autorizados a enviar con un dominio.</li>
+<li><strong>DKIM</strong> es una firma digital que se agrega al mensaje.</li>
+</ul>
+<h2  id="que-hace-y-que-no-hace-pnone">Qué hace y qué no hace p=none</h2>
+<h3  id="no-protege-contra-la-suplantacion-por-si-solo">No protege contra la suplantación por sí solo</h3>
+<p>La RFC 9989, el estándar actual de DMARC, describe p=none como un &ldquo;modo de monitoreo&rdquo;: el dueño del dominio <strong>no expresa preferencia</strong> sobre qué hacer con los mensajes que fallan (sección 3.2.12). Google agrega que los mensajes se entregan con normalidad y no hay riesgo de que se rechacen o se marquen como spam.</p>
+<p>La ventaja es que tus propios correos no se ven afectados, aunque alguno falle. La desventaja: quien suplanta tu dominio tampoco recibe un trato especial por tu política. La RFC 9989 llama &ldquo;enforcement&rdquo; (aplicación) al estado en que la política <strong>no</strong> es p=none, y señala que quarantine y reject han sido históricamente señales de más valor para los receptores (sección 3.2.9).</p>
+<h3  id="si-te-da-los-reportes-rua">Sí te da los reportes rua</h3>
+<p>La etiqueta <code>rua</code> indica dónde recibir los <strong>reportes agregados</strong>, resúmenes periódicos de los resultados de DMARC. Más detalle en el <a href="/glosario/rua/">glosario de rua</a>. Según Microsoft, suelen llegar una vez al día y muestran las direcciones IP de los servidores o servicios que envían con tu dominio, y si pasan o fallan DMARC. Sirven para ver cuánto de tu correo legítimo está cubierto y también cuántos mensajes fraudulentos se envían.</p>
+<p>La RFC 9989 explica por qué se empieza en p=none: para asegurarse de que nada quedó fuera al configurar SPF y DKIM, porque se puede pasar por alto un servidor o no conocer un tercero que envía por ti (sección 5.1.5). Para encontrarlos, lee <a href="/blog/quien-esta-enviando-correos-con-mi-dominio/">quién está enviando correos con mi dominio</a>.</p>
+<h3  id="gmail-acepta-pnone-para-quienes-envian-mucho">Gmail acepta p=none para quienes envían mucho</h3>
+<p>Las directrices de Google para remitentes piden configurar DMARC a quienes envían más de 5.000 mensajes al día a cuentas de Gmail, y aclaran que la política <strong>puede tener el valor none</strong>. Cumplir el requisito no obliga a estar en quarantine o reject, pero tampoco convierte a p=none en una protección.</p>
+<h2  id="cuanto-tiempo-dejar-dmarc-en-pnone">Cuánto tiempo dejar DMARC en p=none</h2>
+<h3  id="google-una-semana-revisando-a-diario">Google: una semana revisando a diario</h3>
+<p>La página de implementación recomendada de DMARC de Google Workspace propone:</p>
+<ul>
+<li>Comenzar con una política none <strong>durante una semana</strong>.</li>
+<li><strong>Revisar los informes de DMARC a diario</strong> para identificar problemas con tus correos salientes o tus remitentes.</li>
+<li>Por lo general, una semana basta para que los informes diarios tengan datos representativos de todos tus flujos de correo.</li>
+<li>Después de supervisarlos <strong>durante al menos una semana</strong> y no ver problemas, cambiar a quarantine para un pequeño porcentaje de mensajes.</li>
+</ul>
+<h3  id="microsoft-suficiente-tiempo">Microsoft: &ldquo;suficiente tiempo&rdquo;</h3>
+<p>Microsoft recomienda un enfoque gradual y dice que, <strong>después de suficiente tiempo monitoreando los efectos de p=none</strong>, puedes subir a p=quarantine. No fija días ni semanas.</p>
+<h3  id="lo-que-agrega-la-rfc-9989">Lo que agrega la RFC 9989</h3>
+<p>La RFC 9989 (sección 5.1.7) advierte que, según la frecuencia de envío, <strong>pueden pasar muchos meses</strong> revisando reportes antes de estar seguro de que todo tu correo está bien autenticado. Para dominios con usuarios que publican en listas de correo, recomienda, antes de usar p=reject, <strong>p=none durante al menos un mes</strong> y luego p=quarantine otro tanto (sección 7.4).</p>
+<h3  id="la-senal-para-avanzar">La señal para avanzar</h3>
+<p>Más que el calendario, decide lo que muestran los reportes. La RFC 9989 (sección 5.1.6) explica que los fallos pueden venir de usos ilegítimos, como la suplantación, o de servicios legítimos que envían por ti sin estar alineados o sin autenticación. Estos últimos <strong>deben corregirse antes</strong> de publicar una política de aplicación.</p>
+<p>La señal para salir de p=none es, entonces, que <strong>todos tus remitentes legítimos pasen DMARC</strong>, es decir, que pasen SPF o DKIM con un dominio alineado con el tuyo. Los fallos que queden deberían ser de remitentes que no reconoces.</p>
+<h2  id="como-pasar-a-quarantine-de-a-poco">Cómo pasar a quarantine de a poco</h2>
+<p>Con <code>p=quarantine</code>, según Google, los mensajes que no pasan DMARC van a la carpeta de spam del destinatario. Microsoft indica que deben aceptarse, pero marcarse, y que el resultado depende del sistema de destino.</p>
+<h3  id="usar-pct-para-aplicar-la-politica-a-una-parte">Usar pct para aplicar la política a una parte</h3>
+<p>La etiqueta <code>pct</code> indica a qué porcentaje de los mensajes que fallan se aplica la política. Google muestra este ejemplo:</p>
+<pre><code>v=DMARC1; p=quarantine; pct=5; rua=mailto:dmarc@example.com
+</code></pre>
+<ul>
+<li><strong>Google:</strong> tú decides con qué porcentaje empezar y cuándo aumentarlo. Una organización pequeña puede comenzar con el 10 % de sus mensajes y una grande con el 1 %. Luego se aumenta gradualmente hasta el 100 %.</li>
+<li><strong>Microsoft:</strong> propone subir en incrementos de <code>pct=10</code>, <code>pct=25</code>, <code>pct=50</code>, <code>pct=75</code> y <code>pct=100</code>. Si no usas <code>pct</code>, el valor por defecto es 100.</li>
+</ul>
+<p>Sube solo cuando los reportes no muestren fallos en tus propios correos.</p>
+<blockquote>
+<p><strong>Advertencia:</strong> al pasar a quarantine, los correos de un sistema legítimo que todavía falle DMARC pueden terminar en spam. No subas el porcentaje mientras tus propias herramientas aparezcan con fallas.</p>
+</blockquote>
+<h3  id="cuanto-tiempo-quedarse-en-quarantine">¿Cuánto tiempo quedarse en quarantine?</h3>
+<p>Microsoft usa la misma pauta: después de suficiente tiempo monitoreando los efectos de p=quarantine, puedes subir a p=reject. Ni Google ni Microsoft fijan un plazo en días para esta etapa.</p>
+<h2  id="llegar-a-reject">Llegar a reject</h2>
+<p>Con <code>v=dmarc1; p=quarantine</code> aplicada al 100 %, el siguiente paso es <code>p=reject</code>. Según Google, con reject los servidores receptores rechazan los mensajes que no pasan DMARC y <strong>nunca se entregan</strong>. Microsoft propone un orden para reducir el riesgo: empezar por un dominio o subdominio <strong>con poco volumen de correo o menos fuentes de envío</strong>, seguir con los demás subdominios de volumen o complejidad creciente y <strong>dejar el dominio principal para el final</strong>. También señala que es casi inevitable tener algunos falsos positivos, y recomienda avanzar despacio.</p>
+<blockquote>
+<p><strong>Advertencia:</strong> en reject, un correo legítimo que falle DMARC, como una factura o una confirmación de pedido, puede no llegar nunca a tu cliente. Si saltas directo de p=none a reject, sin la etapa intermedia de quarantine, no tendrás una fase para detectar esos fallos antes de que los correos se rechacen.</p>
+</blockquote>
+<p>Si ya recibes rechazos de Gmail relacionados con DMARC, revisa la guía del <a href="/blog/error-550-5-7-26-gmail-dmarc/">error 550 5.7.26 de Gmail</a>. Según tu proveedor, sigue las guías de <a href="/como-configurar-dkim-dmarc-google-workspace">DKIM y DMARC en Google Workspace</a> o de <a href="/como-configurar-dkim-dmarc-microsoft-365">DKIM y DMARC en Microsoft 365</a>.</p>
+<h2  id="nota-tecnica-pct-y-la-etiqueta-t">Nota técnica: pct y la etiqueta t</h2>
+<p>La RFC 9989, publicada en mayo de 2026, reemplaza a la RFC 7489. En su registro de etiquetas, <code>pct</code> figura como <strong>histórica</strong>, es decir, obsoleta. En su lugar agrega la etiqueta <code>t</code>, de &ldquo;testing&rdquo; (prueba): con <strong><code>t=y</code></strong>, el dueño del dominio está probando su política y espera que a los mensajes que fallan se les aplique <strong>un nivel menos</strong> que la política declarada. Con quarantine se aplica none, y con reject se aplica quarantine. El valor por defecto, <code>t=n</code>, aplica la política tal como está.</p>
+<p>En la RFC 7489 (sección 6.3), <code>pct</code> era un entero de 0 a 100, con 100 por defecto, pensado para un despliegue gradual.</p>
+<p>Sin embargo, las páginas de Google y Microsoft citadas aquí todavía documentan <code>pct</code>. Por eso mencionamos ambas cosas, sin decidir por ti: según qué guía siga tu equipo técnico, verás <code>pct</code> o <code>t</code>.</p>
+<h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
+<p>Salir de p=none exige saber quién envía con tu dominio y avanzar sin perder correos legítimos. InboxSeguro te ayuda con eso:</p>
+<ul>
+<li>Te muestra qué sistemas envían correo con tu dominio y te permite asignar un responsable a cada uno.</li>
+<li>Te guía para avanzar con DMARC de p=none a quarantine y reject sin cortar correos legítimos.</li>
+<li>Muestra el estado DNS de SPF, DKIM, DMARC, BIMI, MTA-STS y RUA.</li>
+<li>Detecta posibles suplantaciones de tu dominio.</li>
+</ul>
+<p>Conoce más en <a href="/dmarc-para-empresas">DMARC para empresas</a> o empieza revisando tu política actual con el <a href="/dmarc-checker">verificador DMARC</a>, un diagnóstico gratis.</p>
+<h2  id="fuentes">Fuentes</h2>
+<ul>
+<li><a href="https://support.google.com/a/answer/10032473?hl=es">Google Workspace: Implementación recomendada de DMARC</a>.</li>
+<li><a href="https://support.google.com/a/answer/81126?hl=es">Google: Directrices para remitentes de correos</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure">Microsoft Learn: Set up DMARC to validate the From address domain for cloud senders</a>.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9989.html">RFC 9989: DMARC</a>, secciones 3.2.9, 3.2.12, 4.7, 5.1.5 a 5.1.7, 7.4, registro de etiquetas y apéndice A.6. Reemplaza a la RFC 7489.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7489">RFC 7489: DMARC</a>, sección 6.3 (etiqueta <code>pct</code>, referencia histórica).</li>
+</ul>
+                
+                <section class="blog-faq" aria-labelledby="preguntas-frecuentes">
+                    <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+                    
+                    <h3>¿p=none protege mi dominio?</h3>
+                    <p>No por sí solo. Según Microsoft, p=none no sugiere ninguna acción para los mensajes que fallan DMARC y se usa para pruebas y ajuste. Su valor está en los reportes: te muestran qué servidores envían con tu dominio y cuáles pasan o fallan.</p>
+                    
+                    <h3>¿Cuánto tiempo dejo p=none?</h3>
+                    <p>Google propone comenzar con una política none durante una semana, revisando los reportes a diario, y dice que por lo general una semana basta para tener datos representativos de todos tus flujos de correo. Microsoft indica pasar a quarantine después de suficiente tiempo de monitoreo, sin fijar un plazo. La señal para avanzar es que tus propios remitentes legítimos pasen DMARC.</p>
+                    
+                    <h3>¿Qué pasa si salto directo a reject?</h3>
+                    <p>Con p=reject, según Google, los servidores receptores rechazan los mensajes que no pasan DMARC y nunca se entregan. Si algún sistema legítimo de tu empresa todavía falla, sus correos pueden perderse. Por eso Google y Microsoft recomiendan avanzar de forma gradual.</p>
+                    
+                </section>
+                
+            </div>
+
+            <aside class="blog-cta" aria-label="Siguiente paso">
+                <h2>Revisa tu dominio gratis</h2>
+                <p>Usa las herramientas gratuitas para ver qué hay publicado en DNS, o agenda una demo si quieres inventario continuo de quién envía con tu dominio.</p>
+                <div class="blog-cta-tools">
+                    <a href="/spf-checker" data-seo-event="cta_spf_checker">Verificador SPF</a>
+                    <a href="/dmarc-checker" data-seo-event="cta_dmarc_checker">Verificador DMARC</a>
+                    <a href="/dkim-checker" data-seo-event="cta_dkim_checker">Verificador DKIM</a>
+                </div>
+                <div class="blog-cta-actions">
+                    <a class="blog-cta-primary" href="/domain-checker" data-seo-event="cta_domain_checker">Diagnóstico completo</a>
+                    <a class="blog-cta-secondary" href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener"
+                       data-seo-event="cta_demo_calendly" onclick="if (typeof gtag==='function') gtag('event','schedule_demo');">Agendar demo</a>
+                </div>
+            </aside>
+        </div>
+
+        
+        <nav class="blog-toc blog-toc--desktop" aria-label="Contenido del artículo">
+            <p class="blog-toc-title">Contenido</p>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-significa-dmarc-pnone">Qué significa DMARC p=none</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#cuando-pasa-dmarc-un-correo">Cuándo pasa DMARC un correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#que-hace-y-que-no-hace-pnone">Qué hace y qué no hace p=none</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#no-protege-contra-la-suplantacion-por-si-solo">No protege contra la suplantación por sí solo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#si-te-da-los-reportes-rua">Sí te da los reportes rua</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#gmail-acepta-pnone-para-quienes-envian-mucho">Gmail acepta p=none para quienes envían mucho</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#cuanto-tiempo-dejar-dmarc-en-pnone">Cuánto tiempo dejar DMARC en p=none</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#google-una-semana-revisando-a-diario">Google: una semana revisando a diario</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#microsoft-suficiente-tiempo">Microsoft: &amp;ldquo;suficiente tiempo&amp;rdquo;</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#lo-que-agrega-la-rfc-9989">Lo que agrega la RFC 9989</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#la-senal-para-avanzar">La señal para avanzar</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-pasar-a-quarantine-de-a-poco">Cómo pasar a quarantine de a poco</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#usar-pct-para-aplicar-la-politica-a-una-parte">Usar pct para aplicar la política a una parte</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#cuanto-tiempo-quedarse-en-quarantine">¿Cuánto tiempo quedarse en quarantine?</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#llegar-a-reject">Llegar a reject</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#nota-tecnica-pct-y-la-etiqueta-t">Nota técnica: pct y la etiqueta t</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </nav>
+        
+    </div>
+</article>
+
+</main>
+<!-- chrome:footer -->
+    <div data-nosnippet>
+    <footer class="bg-slate-950 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+                <!-- Brand & Address -->
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-1.5 mb-4">
+                        <img src="/logo.png" alt="" class="h-6 w-auto grayscale">
+                        <span class="font-bold text-white text-lg tracking-tight">
+                            Inbox<span class="text-blue-400">Seguro</span><sup class="text-[0.5rem] relative top-[-0.6em]">&trade;</sup>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                        Seguridad del correo de tu empresa: control de envíos, inventario con responsables y documento de gobernanza descargable.
+                    </p>
+                    <div class="space-y-2 text-xs text-slate-500 italic">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot w-4"></i>
+                            Santiago, Chile
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Links Quick Access -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16">
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Producto</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/como-funciona" class="hover:text-blue-400 transition-colors font-medium">Cómo funciona</a></li>
+                            <li><a href="/plataforma" class="hover:text-blue-400 transition-colors">Plataforma</a></li>
+                            <li><a href="/dmarc-para-empresas" class="hover:text-blue-400 transition-colors">DMARC para empresas</a></li>
+                            <li><a href="/precios" class="hover:text-blue-400 transition-colors">Precios</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Soluciones</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/seguridad-correo-proveedores" class="hover:text-blue-400 transition-colors">Seguridad para proveedores</a></li>
+                            <li><a href="/informe-higiene-correo-corporativo" class="hover:text-blue-400 transition-colors">Informe de higiene</a></li>
+                            <li><a href="/control-envios-dominio" class="hover:text-blue-400 transition-colors">Control de envíos</a></li>
+                            <li><a href="/suplantacion-correo-empresa" class="hover:text-blue-400 transition-colors">Detener suplantación</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Herramientas gratis</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/herramientas" class="hover:text-blue-400 transition-colors font-semibold">Todas las herramientas</a></li>
+                            <li><a href="/quien-puede-enviar-correos" class="hover:text-blue-400 transition-colors">Verificador de remitentes</a></li>
+                            <li><a href="/domain-checker" class="hover:text-blue-400 transition-colors">Chequeo de seguridad</a></li>
+                            <li><a href="/verificar-lista-negra" class="hover:text-blue-400 transition-colors">Verificador de listas negras</a></li>
+                            <li><a href="/inboxscore" class="hover:text-blue-400 transition-colors">InboxScore</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Compañía</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/blog/" class="hover:text-blue-400 transition-colors">Blog</a></li>
+                            <li><a href="/guias" class="hover:text-blue-400 transition-colors">Guías</a></li>
+                            <li><a href="/glosario/" class="hover:text-blue-400 transition-colors">Glosario</a></li>
+                            <li><a href="/faq" class="hover:text-blue-400 transition-colors">Preguntas Frecuentes</a></li>
+                            <li><a href="/terminos" class="hover:text-blue-400 transition-colors">Términos</a></li>
+                            <li><a href="/privacidad" class="hover:text-blue-400 transition-colors">Privacidad</a></li>
+                            <li><a href="https://www.linkedin.com/company/inboxseguro" target="_blank"
+                                    class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-brands fa-linkedin-in text-xs"></i> LinkedIn de la Empresa
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-xs text-slate-600">
+                    © 2026 InboxSeguro. Todos los derechos reservados. Hecho con precisión en Santiago, Chile.
+                </p>
+                <div class="flex gap-4">
+                    <a href="mailto:contacto@inboxseguro.com" class="text-slate-600 hover:text-white transition-colors">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+    <!-- /chrome:footer -->
+<script>
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+        iconClose.classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+    }
+</script>
+<script src="/analytics-config.js"></script>
+<script src="/analytics-loader.js"></script>
+<script src="/seo-analytics.js" defer></script>
+<script src="/session-cta.js" defer></script>
+</body>
+</html>
