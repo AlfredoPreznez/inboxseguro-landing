@@ -6,6 +6,13 @@
     <description>Guías prácticas de seguridad de correo para empresas.</description>
     <language>es-cl</language>
     <item>
+      <title>Cómo leer un reporte DMARC agregado (RUA)</title>
+      <link>https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/</link>
+      <guid isPermaLink="true">https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 -0000</pubDate>
+      <description>Cómo leer un reporte DMARC agregado (RUA) campo por campo: qué significa cada parte del XML y cómo distinguir un servicio mal alineado de una suplantación.</description>
+    </item>
+    <item>
       <title>DMARC p=none: qué significa y cuánto dejarlo</title>
       <link>https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/</link>
       <guid isPermaLink="true">https://www.inboxseguro.com/blog/dmarc-p-none-cuanto-tiempo/</guid>

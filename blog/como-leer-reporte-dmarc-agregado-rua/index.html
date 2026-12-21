@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo leer un reporte DMARC agregado (RUA) | InboxSeguro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="description" content="Cómo leer un reporte DMARC agregado (RUA) campo por campo: qué significa cada parte del XML y cómo distinguir un servicio mal alineado de una suplantación.">
+    <link rel="canonical" href="https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="InboxSeguro">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:url" content="https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/">
+    <meta property="og:title" content="Cómo leer un reporte DMARC agregado (RUA) | InboxSeguro">
+    <meta property="og:description" content="Cómo leer un reporte DMARC agregado (RUA) campo por campo: qué significa cada parte del XML y cómo distinguir un servicio mal alineado de una suplantación.">
+    <meta property="og:image" content="https://www.inboxseguro.com/blog/covers/como-leer-reporte-dmarc-agregado-rua.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cómo leer un reporte DMARC agregado (RUA) | InboxSeguro">
+    <meta name="twitter:description" content="Cómo leer un reporte DMARC agregado (RUA) campo por campo: qué significa cada parte del XML y cómo distinguir un servicio mal alineado de una suplantación.">
+    <meta name="twitter:image" content="https://www.inboxseguro.com/blog/covers/como-leer-reporte-dmarc-agregado-rua.png">
+    <link rel="alternate" type="application/rss+xml" title="Blog InboxSeguro" href="https://www.inboxseguro.com/blog/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
+    <link rel="stylesheet" href="/styles.css?v=1.0.8">
+    <link rel="stylesheet" href="/blog.css?v=1.2.3">
+    
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Cómo leer un reporte DMARC agregado (RUA)",
+  "description": "Cómo leer un reporte DMARC agregado (RUA) campo por campo: qué significa cada parte del XML y cómo distinguir un servicio mal alineado de una suplantación.",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "author": {
+    "@type": "Organization",
+    "name": "InboxSeguro"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "InboxSeguro",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.inboxseguro.com/logo.png"
+    }
+  },
+  "image": [
+    "https://www.inboxseguro.com/blog/covers/como-leer-reporte-dmarc-agregado-rua.png"
+  ],
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/"
+  },
+  "url": "https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://www.inboxseguro.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://www.inboxseguro.com/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cómo leer un reporte DMARC agregado (RUA)",
+      "item": "https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Cada cuánto llegan los reportes DMARC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Según Microsoft, los correos con el reporte agregado se envían típicamente una vez al día y contienen los resultados del día anterior. La RFC 9990 indica que, por lo general, el período del reporte abarca un solo día UTC. La RFC 9989 recomienda que los receptores envíen reportes al menos una vez cada 24 horas, pero aclara que algunos optan por no enviarlos, así que no todos lo hacen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué SPF aparece como pass y DMARC falla?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque SPF puede pasar con un dominio distinto del que aparece en el From. Microsoft explica que, si auth_results muestra SPF pass y policy_evaluated muestra SPF fail, SPF pasó pero los dominios no se alinean. DMARC solo pasa si SPF o DKIM pasan con un dominio alineado con el del From."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Necesito p=reject para recibir reportes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Según la RFC 9989, los reportes dependen de la etiqueta rua: si no está, los receptores no deben generarlos. La etiqueta rua no depende de la política, y la RFC 9989 describe el modo de monitoreo como p=none mientras el dueño del dominio recibe reportes agregados. Con p=none recibes reportes sin pedir a los receptores que cambien el trato de tus correos."
+      }
+    }
+  ]
+}
+</script>
+
+
+</head>
+<body class="bg-white text-slate-800 antialiased relative min-h-screen flex flex-col">
+<!-- chrome:nav -->
+    <div data-nosnippet>
+    <nav class="fixed w-full z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+
+                <a href="/" class="flex items-center gap-1.5 cursor-pointer">
+                    <img src="/logo.png" alt=""
+                        class="h-8 md:h-9 w-auto object-contain">
+                    <span class="flex items-baseline gap-0.5 leading-none font-bold text-white select-none">
+                        <span class="text-lg md:text-xl">Inbox<span class="text-brand-600">Seguro</span></span>
+                        <sup class="text-brand-600 text-[0.6rem] font-bold relative top-[-0.8em]">TM</sup>
+                    </span>
+                </a>
+
+                <div class="hidden lg:flex items-center text-sm font-medium" style="gap:0.85rem">
+                    <a href="/como-funciona" class="text-slate-300 hover:text-white transition-colors whitespace-nowrap">Cómo funciona</a>
+                    <a href="/plataforma" class="text-slate-300 hover:text-white transition-colors">Plataforma</a>
+                    <a href="/precios" class="text-slate-300 hover:text-white transition-colors">Precios</a>
+                    <a href="/herramientas" class="text-slate-300 hover:text-white transition-colors">Herramientas</a>
+                    <a href="/blog/" class="text-slate-300 hover:text-white transition-colors">Blog</a>
+
+                                        <!-- Dropdown Recursos -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-slate-300 hover:text-white transition-colors focus:outline-none py-2 cursor-pointer">
+                            <span>Recursos</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:rotate-180 text-slate-400 group-hover:text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 mt-1 w-[480px] rounded-xl bg-white border border-slate-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-4 grid grid-cols-2 gap-4">
+                            <!-- Columna 1: Herramientas gratis -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Herramientas gratis</span>
+                                <div class="space-y-1">
+                                    <a href="/domain-checker" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Chequeo de seguridad</span>
+                                    </a>
+                                    <a href="/quien-puede-enviar-correos" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Verificador de remitentes</span>
+                                    </a>
+                                    <a href="/verificar-lista-negra" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Verificador de listas negras</span>
+                                    </a>
+                                    <a href="/inboxscore" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>InboxScore</span>
+                                    </a>
+                                    <a href="/herramientas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Todas las herramientas</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Columna 2: Aprender -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Aprender</span>
+                                <div class="space-y-1">
+                                    <a href="/guias" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guías de configuración</span>
+                                    </a>
+                                    <a href="/glosario/" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Glosario DNS</span>
+                                    </a>
+                                    <a href="/dmarc-para-empresas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guía DMARC para empresas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/contacto" class="text-slate-300 hover:text-white transition-colors">Contacto</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="hidden md:block whitespace-nowrap text-sm font-medium text-slate-300 hover:text-white transition-colors">Acceso Clientes</a>
+                    <a href="/precios"
+                        class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors" data-seo-event="cta_precios">Ver planes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min"
+                        target="_blank" rel="noopener" data-seo-event="cta_demo_calendly"
+                        onclick="if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 md:px-5 md:py-2.5 rounded-lg text-sm font-semibold shadow-lg transition-colors">Agendar demo</a>
+                    <!-- Hamburger -->
+                    <button id="menuBtn" onclick="toggleMobileMenu()"
+                        class="lg:hidden p-2 text-slate-300 hover:text-white cursor-pointer">
+                        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-lg">
+            <div class="px-4 py-4 space-y-1">
+                <a href="/como-funciona" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Cómo funciona</a>
+                <a href="/plataforma" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Plataforma</a>
+                <a href="/precios" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Precios</a>
+                <a href="/herramientas" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Herramientas</a>
+                <a href="/blog/" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Blog</a>
+
+                <!-- Recursos: Aprender (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-blue-500 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Aprender</span>
+                    <a href="/guias" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guías de configuración</a>
+                    <a href="/glosario/" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Glosario DNS</a>
+                    <a href="/dmarc-para-empresas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guía DMARC para empresas</a>
+                </div>
+
+                <!-- Recursos: Herramientas gratis (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-brand-600 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Herramientas gratis</span>
+                    <a href="/domain-checker" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Chequeo de seguridad</a>
+                    <a href="/quien-puede-enviar-correos" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Verificador de remitentes</a>
+                    <a href="/verificar-lista-negra" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Verificador de listas negras</a>
+                    <a href="/inboxscore" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">InboxScore</a>
+                    <a href="/herramientas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Todas las herramientas</a>
+                </div>
+
+                <a href="/contacto" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Contacto</a>
+                <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Acceso Clientes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener" onclick="closeMobileMenu(); if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Agendar demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+    <!-- /chrome:nav -->
+<main class="flex-grow">
+
+<article class="blog-article">
+    <header class="blog-article-hero">
+        <div class="blog-article-hero-inner">
+            <nav class="blog-breadcrumbs blog-breadcrumbs--on-dark" aria-label="Miga de pan">
+                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>Cómo leer un reporte DMARC agregado (RUA)
+            </nav>
+            <span class="blog-chip blog-chip--on-dark">DMARC</span>
+            <h1 class="blog-article-h1">Cómo leer un reporte DMARC agregado (RUA)</h1>
+            <p class="blog-meta blog-meta--on-dark">
+                <time datetime="2026-12-21" data-updated="2026-12-21">
+                    21 de diciembre de 2026
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>10 min de lectura</span>
+                
+            </p>
+            
+            <div class="blog-listen" data-nosnippet>
+                <p class="blog-listen-label" id="blog-listen-label-como-leer-reporte-dmarc-agregado-rua">
+                    Escuchar este artículo · 13:30
+                </p>
+                <audio
+                    class="blog-listen-audio"
+                    controls
+                    preload="none"
+                    controlslist="nodownload"
+                    aria-labelledby="blog-listen-label-como-leer-reporte-dmarc-agregado-rua"
+                >
+                    <source src="/blog/como-leer-reporte-dmarc-agregado-rua/audio.mp3" type="audio/mpeg">
+                    Tu navegador no admite audio HTML5.
+                </audio>
+            </div>
+            
+        </div>
+    </header>
+
+    <div class="blog-article-body blog-article-body--with-toc">
+        
+        <details class="blog-toc blog-toc--mobile">
+            <summary class="blog-toc-summary">Contenido</summary>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-un-reporte-agregado-dmarc-y-como-llega">Qué es un reporte agregado DMARC y cómo llega</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-abrir-el-reporte">Cómo abrir el reporte</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#las-partes-del-reporte-campo-por-campo">Las partes del reporte, campo por campo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#report_metadata-quien-envia-el-reporte-y-de-que-periodo">report_metadata: quién envía el reporte y de qué período</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#policy_published-la-politica-dmarc-que-vio-el-receptor">policy_published: la política DMARC que vio el receptor</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#record-una-fila-por-origen-y-resultado">record: una fila por origen y resultado</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#la-diferencia-clave-pasar-no-es-lo-mismo-que-estar-alineado">La diferencia clave: pasar no es lo mismo que estar alineado</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#disposition-que-hizo-el-receptor">disposition: qué hizo el receptor</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#patrones-comunes-y-que-hacer">Patrones comunes y qué hacer</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#si-no-llegan-reportes">Si no llegan reportes</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </details>
+        
+
+        <div class="blog-article-main">
+            <div class="blog-prose">
+                
+                <div class="blog-summary" role="note" aria-label="Respuesta corta">
+                    <p><strong>Respuesta corta:</strong> Un reporte DMARC agregado (RUA) es un archivo XML que los receptores envían a la dirección indicada en la etiqueta rua, normalmente una vez al día y comprimido. Para leerlo, compara dos bloques: auth_results muestra si SPF y DKIM pasaron, y policy_evaluated muestra si además estaban alineados con el dominio del From. Un servicio legítimo suele pasar SPF o DKIM pero fallar la alineación; una IP desconocida con volumen alto donde todo falla puede ser una suplantación.</p>
+                </div>
+                
+                <p>Desde que activaste DMARC, llega a una casilla un correo con un adjunto de nombre extraño y extensión <code>.xml.gz</code>, y nadie lo abre. Ese archivo guarda algo útil: qué servidores envían correos con tu dominio y cuáles pasan o fallan DMARC.</p>
+<p>Esta guía explica <strong>cómo leer un reporte DMARC agregado (RUA)</strong> campo por campo, con un ejemplo en XML, y la diferencia entre &ldquo;SPF pasó&rdquo; y &ldquo;SPF pasó alineado&rdquo;, clave para distinguir un servicio legítimo mal configurado de una posible suplantación. Si todavía no sabes qué hace cada política, empieza por <a href="/blog/dmarc-p-none-cuanto-tiempo/">DMARC p=none: qué significa y cuánto dejarlo</a>.</p>
+<blockquote>
+<p><strong>¿Tienes prisa?</strong> Revisa si tu registro DMARC existe y qué política tiene con el <a href="/dmarc-checker">verificador DMARC</a>, un diagnóstico gratis.</p>
+</blockquote>
+<h2  id="que-es-un-reporte-agregado-dmarc-y-como-llega">Qué es un reporte agregado DMARC y cómo llega</h2>
+<p>Un <strong>reporte agregado DMARC</strong> es un resumen periódico de los resultados de DMARC de los correos que usan tu dominio. Lo envían los <strong>receptores</strong> (los servidores que reciben esos correos) a la dirección de la etiqueta <a href="/glosario/rua/"><code>rua</code></a> de tu registro DMARC:</p>
+<pre><code>_dmarc.ejemplo.cl  TXT  &quot;v=DMARC1; p=none; rua=mailto:reportes@ejemplo.cl&quot;
+</code></pre>
+<p>Según la RFC 9989, el estándar actual de DMARC, si la etiqueta <code>rua</code> no está, los receptores no deben generar reportes agregados para el dominio.</p>
+<p>Sobre el formato y la frecuencia:</p>
+<ul>
+<li><strong>Es un archivo XML</strong>, un texto organizado en etiquetas como <code>&lt;org_name&gt;</code>. Según la RFC 9990, que define estos reportes, va como adjunto del correo (sección 3.5.2).</li>
+<li><strong>Suele estar comprimido.</strong> La RFC 9990 dice que el XML debería comprimirse con GZIP; si está comprimido, el tipo es <code>application/gzip</code>, y si no, <code>text/xml</code>. Microsoft indica que el adjunto probablemente está comprimido en GZIP.</li>
+<li><strong>El nombre del archivo</strong> sigue el patrón receptor, dominio, inicio y fin del período, separados por signos <code>!</code>. Por ejemplo, <code>mail.receiver.example!example.com!1013662812!1013749130.xml.gz</code>, como muestra la RFC 9990 (sección 3.5.2).</li>
+<li><strong>Llega más o menos a diario.</strong> Microsoft dice que estos correos se envían típicamente una vez al día, con los resultados del día anterior. La RFC 9989 recomienda a los receptores enviarlos al menos una vez cada 24 horas, aunque algunos optan por no hacerlo (sección 5.3.8).</li>
+</ul>
+<p>Google recomienda revisar los informes de DMARC a diario mientras la política está en <code>none</code>, para identificar problemas con tus correos salientes o tus remitentes.</p>
+<h2  id="como-abrir-el-reporte">Cómo abrir el reporte</h2>
+<ol>
+<li>Descarga el archivo adjunto del correo.</li>
+<li>Si termina en <code>.gz</code>, descomprímelo con el descompresor de tu sistema. Obtendrás un archivo <code>.xml</code>.</li>
+<li>Abre el XML con un editor de texto. Verás las etiquetas, una dentro de otra.</li>
+</ol>
+<p>Microsoft advierte que la información del reporte agregado puede ser mucha y difícil de analizar, y sugiere usar automatización o un servicio externo. Para empezar, basta con entender estos campos.</p>
+<h2  id="las-partes-del-reporte-campo-por-campo">Las partes del reporte, campo por campo</h2>
+<p>Este ejemplo se basa en el Apéndice B de la RFC 9990 y en el ejemplo de Microsoft, con dominios de ejemplo e IP de documentación:</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;feedback&gt;
+  &lt;report_metadata&gt;
+    &lt;org_name&gt;mail.receiver.example&lt;/org_name&gt;
+    &lt;report_id&gt;ejemplo-0001&lt;/report_id&gt;
+    &lt;date_range&gt;
+      &lt;begin&gt;1796774400&lt;/begin&gt;
+      &lt;end&gt;1796860799&lt;/end&gt;
+    &lt;/date_range&gt;
+  &lt;/report_metadata&gt;
+  &lt;policy_published&gt;
+    &lt;domain&gt;ejemplo.cl&lt;/domain&gt;
+    &lt;p&gt;none&lt;/p&gt;
+    &lt;sp&gt;none&lt;/sp&gt;
+  &lt;/policy_published&gt;
+  &lt;record&gt;
+    &lt;row&gt;
+      &lt;source_ip&gt;192.0.2.10&lt;/source_ip&gt;
+      &lt;count&gt;120&lt;/count&gt;
+      &lt;policy_evaluated&gt;
+        &lt;disposition&gt;none&lt;/disposition&gt;
+        &lt;dkim&gt;pass&lt;/dkim&gt;
+        &lt;spf&gt;fail&lt;/spf&gt;
+      &lt;/policy_evaluated&gt;
+    &lt;/row&gt;
+    &lt;identifiers&gt;
+      &lt;header_from&gt;ejemplo.cl&lt;/header_from&gt;
+      &lt;envelope_from&gt;rebotes.example.com&lt;/envelope_from&gt;
+    &lt;/identifiers&gt;
+    &lt;auth_results&gt;
+      &lt;dkim&gt;
+        &lt;domain&gt;ejemplo.cl&lt;/domain&gt;
+        &lt;result&gt;pass&lt;/result&gt;
+        &lt;selector&gt;s1&lt;/selector&gt;
+      &lt;/dkim&gt;
+      &lt;spf&gt;
+        &lt;domain&gt;rebotes.example.com&lt;/domain&gt;
+        &lt;result&gt;pass&lt;/result&gt;
+      &lt;/spf&gt;
+    &lt;/auth_results&gt;
+  &lt;/record&gt;
+&lt;/feedback&gt;
+</code></pre>
+<h3  id="report_metadata-quien-envia-el-reporte-y-de-que-periodo">report_metadata: quién envía el reporte y de qué período</h3>
+<ul>
+<li><code>org_name</code>: el nombre de la organización que envía el reporte, es decir, el receptor (RFC 9990, sección 3.1.1.3).</li>
+<li><code>report_id</code>: un identificador único del reporte.</li>
+<li><code>date_range</code>: el período que cubre, con <code>begin</code> y <code>end</code> en segundos desde el 1 de enero de 1970, en UTC (sección 3.1.1.4). En el ejemplo, corresponde a un día completo. La RFC indica que, por lo general, el período abarca un solo día UTC.</li>
+</ul>
+<h3  id="policy_published-la-politica-dmarc-que-vio-el-receptor">policy_published: la política DMARC que vio el receptor</h3>
+<ul>
+<li><code>domain</code>: el dominio al que se aplica la política, aquí <code>ejemplo.cl</code>.</li>
+<li><code>p</code>: la política del dominio, aquí <code>none</code>.</li>
+<li><code>sp</code>: la política para los subdominios (sección 3.1.1.5).</li>
+</ul>
+<h3  id="record-una-fila-por-origen-y-resultado">record: una fila por origen y resultado</h3>
+<p>Cada <code>record</code> agrupa los correos de una IP con el mismo resultado. Tiene tres partes:</p>
+<ul>
+<li><strong><code>row</code></strong>: <code>source_ip</code> es la IP que envió los correos y <code>count</code> es la cantidad de mensajes (sección 3.1.1.8). Dentro, <code>policy_evaluated</code> trae <code>disposition</code> (qué hizo el receptor) y el resultado de alineación de DKIM y SPF.</li>
+<li><strong><code>identifiers</code></strong>: <code>header_from</code> es el dominio del remitente visible (el <code>From</code>) y <code>envelope_from</code> es el dominio del remitente del sobre, el que revisa SPF (sección 3.1.1.10).</li>
+<li><strong><code>auth_results</code></strong>: los resultados de DKIM y SPF sin considerar DMARC (sección 3.1.1.11). En DKIM aparecen <code>domain</code> (el dominio que firmó), <code>selector</code> y <code>result</code>; en SPF, <code>domain</code> y <code>result</code>.</li>
+</ul>
+<h2  id="la-diferencia-clave-pasar-no-es-lo-mismo-que-estar-alineado">La diferencia clave: pasar no es lo mismo que estar alineado</h2>
+<p>Dos bloques parecen repetir lo mismo, pero no lo hacen:</p>
+<ul>
+<li><strong><code>auth_results</code></strong> muestra si SPF y DKIM <strong>pasaron</strong>. Un SPF <code>pass</code> solo dice que la IP estaba autorizada por el dominio que revisó SPF.</li>
+<li><strong><code>policy_evaluated</code></strong> muestra si SPF y DKIM además estaban <strong>alineados</strong>, es decir, si el dominio que validaron coincide con el dominio del <code>From</code>.</li>
+</ul>
+<p>Esa coincidencia se llama <strong>alineación</strong>; más detalle en el <a href="/glosario/alineacion-dmarc/">glosario de alineación DMARC</a>. Según la RFC 9989, un mensaje pasa DMARC si al menos uno de los identificadores autenticados (SPF o DKIM) está alineado con el dominio del <code>From</code>, y falla si ninguno lo está (sección 5.3.5).</p>
+<p>Microsoft lo resume así: la idea más importante de los reportes agregados es identificar la brecha entre &ldquo;authentication pass&rdquo; (la autenticación pasó) y &ldquo;alignment pass&rdquo; (la alineación pasó). Su ejemplo es este:</p>
+<blockquote>
+<p><code>auth_results</code> SPF <code>pass</code> + <code>policy_evaluated</code> SPF <code>fail</code> = SPF pasó, pero los dominios no se alinean.</p>
+</blockquote>
+<p>Es justo lo que ocurre en el XML de ejemplo:</p>
+<ul>
+<li>En <code>auth_results</code>, SPF dice <code>pass</code>, pero con el dominio <code>rebotes.example.com</code>.</li>
+<li>En <code>identifiers</code>, el <code>header_from</code> es <code>ejemplo.cl</code>.</li>
+<li>Como <code>rebotes.example.com</code> no coincide con <code>ejemplo.cl</code>, en <code>policy_evaluated</code> SPF dice <code>fail</code>.</li>
+<li>En cambio, DKIM dice <code>pass</code> en ambos bloques, porque firmó <code>ejemplo.cl</code>. Como basta una alineación, estos correos <strong>pasan DMARC</strong>.</li>
+</ul>
+<p>Para ver estos mismos resultados en un correo concreto, revisa <a href="/blog/como-leer-encabezados-de-un-correo/">cómo leer los encabezados de un correo</a>.</p>
+<h2  id="disposition-que-hizo-el-receptor">disposition: qué hizo el receptor</h2>
+<p><code>disposition</code> indica qué hizo el receptor con esos mensajes. El esquema de la RFC 9990 (Apéndice A) define cuatro valores:</p>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Qué significa según la RFC 9990</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code></td>
+<td>No se tomó ninguna acción</td>
+</tr>
+<tr>
+<td><code>pass</code></td>
+<td>No se tomó ninguna acción; el mensaje pasó DMARC con una política de aplicación</td>
+</tr>
+<tr>
+<td><code>quarantine</code></td>
+<td>Falló DMARC y el mensaje se marcó para cuarentena</td>
+</tr>
+<tr>
+<td><code>reject</code></td>
+<td>Falló DMARC y se marcó para rechazo</td>
+</tr>
+</tbody>
+</table>
+<p>Microsoft también lo describe como la acción del receptor, pero solo lista <code>none</code>, <code>quarantine</code> y <code>reject</code>.</p>
+<p>Con <code>p=none</code>, el dueño del dominio no expresa preferencia sobre qué hacer con los mensajes que fallan DMARC, según la RFC 9989 (sección 3.2.12). Por eso, con <code>p=none</code>, lo esperable es ver <code>disposition</code> en <code>none</code> aunque los correos fallen.</p>
+<h2  id="patrones-comunes-y-que-hacer">Patrones comunes y qué hacer</h2>
+<p>Microsoft resume en una tabla los patrones frecuentes y qué hacer en cada caso:</p>
+<table>
+<thead>
+<tr>
+<th>Lo que ves en el reporte</th>
+<th>Qué significa según Microsoft</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IP conocida, SPF pasa, pero SPF no alineado</td>
+<td>Servicio legítimo con un dominio equivocado en el remitente del sobre</td>
+<td>Configurar el servicio para usar tu dominio en el remitente del sobre, o firmar DKIM con tu dominio</td>
+</tr>
+<tr>
+<td>IP conocida, DKIM pasa, pero DKIM no alineado</td>
+<td>El servicio firma DKIM con su propio dominio</td>
+<td>Configurar DKIM personalizado en el servicio con tu dominio</td>
+</tr>
+<tr>
+<td>IP desconocida, volumen alto, todo falla</td>
+<td>Posible campaña de suplantación o phishing</td>
+<td>Según Microsoft, no hace falta actuar: tu política DMARC protege a los destinatarios</td>
+</tr>
+<tr>
+<td>Correo reenviado (IP de listas de correo), todo falla</td>
+<td>El reenvío rompe SPF; si se modifica el cuerpo, también falla DKIM</td>
+<td>Es normal en correo reenviado; Microsoft menciona usar ARC o aceptar algunos fallos</td>
+</tr>
+</tbody>
+</table>
+<p>Así, un servicio legítimo mal configurado suele pasar SPF o DKIM sin alinear, mientras que una IP desconocida con volumen alto y todo en fallo apunta a una posible suplantación. Antes de concluir, pregunta dentro de tu empresa, por si es una herramienta contratada sin avisar. Otras señales en <a href="/blog/como-saber-si-suplantan-tu-dominio/">cómo saber si suplantan tu dominio</a>.</p>
+<p>Ojo: lo que dice Microsoft para la suplantación supone una política que protege; con <code>p=none</code>, el receptor no aplica ninguna preferencia tuya.</p>
+<blockquote>
+<p><strong>Advertencia:</strong> no endurezcas tu política DMARC solo porque ves fallos en el reporte. Si esos fallos vienen de un servicio legítimo mal alineado o de correo reenviado, pasar a <code>p=quarantine</code> o <code>p=reject</code> puede mandar a spam o impedir que lleguen correos de tu propia empresa. Primero corrige lo legítimo y avanza de forma gradual.</p>
+</blockquote>
+<p>Si en <code>policy_evaluated</code> aparece <code>reason</code>, la RFC 9990 explica que indica por qué la acción aplicada no coincide con la política publicada, por ejemplo, una excepción local del receptor (sección 3.1.1.9). Sus valores posibles son <code>local_policy</code>, <code>mailing_list</code>, <code>trusted_forwarder</code>, <code>policy_test_mode</code> y <code>other</code> (sección 3.1.6 y Apéndice A).</p>
+<p>Para decidir qué hacer con cada sistema que aparece, sigue <a href="/blog/quien-esta-enviando-correos-con-mi-dominio/">cómo usar la lista de remitentes</a>.</p>
+<h2  id="si-no-llegan-reportes">Si no llegan reportes</h2>
+<p>Si configuraste DMARC y no recibes nada, revisa dos cosas:</p>
+<ol>
+<li><strong>Que el registro DMARC tenga <code>rua</code>.</strong> Sin esa etiqueta, según la RFC 9989, los receptores no deben generar reportes.</li>
+<li><strong>Que el buzón pueda recibirlos.</strong> Si la dirección de <code>rua</code> está en otro dominio, ese dominio debe autorizar la recepción. La RFC 9990 (sección 4) pide al receptor consultar un registro TXT con la forma <code>&lt;tu-dominio&gt;._report._dmarc.&lt;dominio-del-buzón&gt;</code>.</li>
+</ol>
+<p>Por ejemplo, si <code>ejemplo.cl</code> pide enviar los reportes a <code>reportes@example.com</code>, el receptor consulta:</p>
+<pre><code>ejemplo.cl._report._dmarc.example.com  TXT  &quot;v=DMARC1&quot;
+</code></pre>
+<p>Según la RFC 9990, basta un TXT con <code>v=DMARC1</code> para confirmar la relación; si no se confirma, el receptor debe ignorar esa dirección. Microsoft agrega que, sin ese registro, los receptores no entregan los reportes a la dirección externa, y que otra causa posible es un buzón de <code>rua</code> inaccesible.</p>
+<h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
+<p>Como dice Microsoft, la información de los reportes agregados puede ser mucha y difícil de analizar. InboxSeguro te ayuda con lo que viene después:</p>
+<ul>
+<li>Te muestra qué sistemas envían correo con tu dominio y te permite asignar un responsable a cada uno.</li>
+<li>Detecta posibles suplantaciones de tu dominio.</li>
+<li>Te guía para avanzar con DMARC de <code>p=none</code> a <code>p=quarantine</code> y <code>p=reject</code> sin cortar correos legítimos.</li>
+<li>Muestra el estado DNS de SPF, DKIM, DMARC, BIMI, MTA-STS y RUA.</li>
+</ul>
+<p>Como primer paso, revisa tu registro con el <a href="/dmarc-checker">verificador DMARC</a>, un diagnóstico gratis que comprueba el registro DMARC de tu dominio. Para la visión general, lee <a href="/blog/que-es-dmarc-como-activarlo/">qué es DMARC y cómo activarlo</a>.</p>
+<h2  id="fuentes">Fuentes</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9990.html">RFC 9990: DMARC Aggregate Reporting</a>, secciones 3.1, 3.1.1.3 a 3.1.1.13, 3.1.6, 3.5.2 y 4, y Apéndices A y B. Reemplaza, junto con la RFC 9989 y la RFC 9991, a la RFC 7489.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9989.html">RFC 9989: DMARC</a>, secciones 3.2.12, 4.7 (etiqueta <code>rua</code>), 5.3.5 y 5.3.8.</li>
+<li><a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure">Microsoft Learn: Set up DMARC to validate the From address domain for cloud senders</a>, secciones &ldquo;DMARC reports&rdquo;, &ldquo;DMARC report interpretation&rdquo;, &ldquo;Common aggregate report patterns and fixes&rdquo;, &ldquo;Cross-domain reporting&rdquo; y &ldquo;DMARC troubleshooting quick-reference&rdquo;.</li>
+<li><a href="https://support.google.com/a/answer/10032473?hl=es">Google Workspace: Implementación recomendada de DMARC</a>.</li>
+</ul>
+                
+                <section class="blog-faq" aria-labelledby="preguntas-frecuentes">
+                    <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+                    
+                    <h3>¿Cada cuánto llegan los reportes DMARC?</h3>
+                    <p>Según Microsoft, los correos con el reporte agregado se envían típicamente una vez al día y contienen los resultados del día anterior. La RFC 9990 indica que, por lo general, el período del reporte abarca un solo día UTC. La RFC 9989 recomienda que los receptores envíen reportes al menos una vez cada 24 horas, pero aclara que algunos optan por no enviarlos, así que no todos lo hacen.</p>
+                    
+                    <h3>¿Por qué SPF aparece como pass y DMARC falla?</h3>
+                    <p>Porque SPF puede pasar con un dominio distinto del que aparece en el From. Microsoft explica que, si auth_results muestra SPF pass y policy_evaluated muestra SPF fail, SPF pasó pero los dominios no se alinean. DMARC solo pasa si SPF o DKIM pasan con un dominio alineado con el del From.</p>
+                    
+                    <h3>¿Necesito p=reject para recibir reportes?</h3>
+                    <p>No. Según la RFC 9989, los reportes dependen de la etiqueta rua: si no está, los receptores no deben generarlos. La etiqueta rua no depende de la política, y la RFC 9989 describe el modo de monitoreo como p=none mientras el dueño del dominio recibe reportes agregados. Con p=none recibes reportes sin pedir a los receptores que cambien el trato de tus correos.</p>
+                    
+                </section>
+                
+            </div>
+
+            <aside class="blog-cta" aria-label="Siguiente paso">
+                <h2>Revisa tu dominio gratis</h2>
+                <p>Usa las herramientas gratuitas para ver qué hay publicado en DNS, o agenda una demo si quieres inventario continuo de quién envía con tu dominio.</p>
+                <div class="blog-cta-tools">
+                    <a href="/spf-checker" data-seo-event="cta_spf_checker">Verificador SPF</a>
+                    <a href="/dmarc-checker" data-seo-event="cta_dmarc_checker">Verificador DMARC</a>
+                    <a href="/dkim-checker" data-seo-event="cta_dkim_checker">Verificador DKIM</a>
+                </div>
+                <div class="blog-cta-actions">
+                    <a class="blog-cta-primary" href="/domain-checker" data-seo-event="cta_domain_checker">Diagnóstico completo</a>
+                    <a class="blog-cta-secondary" href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener"
+                       data-seo-event="cta_demo_calendly" onclick="if (typeof gtag==='function') gtag('event','schedule_demo');">Agendar demo</a>
+                </div>
+            </aside>
+        </div>
+
+        
+        <nav class="blog-toc blog-toc--desktop" aria-label="Contenido del artículo">
+            <p class="blog-toc-title">Contenido</p>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-un-reporte-agregado-dmarc-y-como-llega">Qué es un reporte agregado DMARC y cómo llega</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-abrir-el-reporte">Cómo abrir el reporte</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#las-partes-del-reporte-campo-por-campo">Las partes del reporte, campo por campo</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#report_metadata-quien-envia-el-reporte-y-de-que-periodo">report_metadata: quién envía el reporte y de qué período</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#policy_published-la-politica-dmarc-que-vio-el-receptor">policy_published: la política DMARC que vio el receptor</a>
+                </li>
+                
+                <li class="blog-toc-item blog-toc-item--sub">
+                    <a href="#record-una-fila-por-origen-y-resultado">record: una fila por origen y resultado</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#la-diferencia-clave-pasar-no-es-lo-mismo-que-estar-alineado">La diferencia clave: pasar no es lo mismo que estar alineado</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#disposition-que-hizo-el-receptor">disposition: qué hizo el receptor</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#patrones-comunes-y-que-hacer">Patrones comunes y qué hacer</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#si-no-llegan-reportes">Si no llegan reportes</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </nav>
+        
+    </div>
+</article>
+
+</main>
+<!-- chrome:footer -->
+    <div data-nosnippet>
+    <footer class="bg-slate-950 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+                <!-- Brand & Address -->
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-1.5 mb-4">
+                        <img src="/logo.png" alt="" class="h-6 w-auto grayscale">
+                        <span class="font-bold text-white text-lg tracking-tight">
+                            Inbox<span class="text-blue-400">Seguro</span><sup class="text-[0.5rem] relative top-[-0.6em]">&trade;</sup>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                        Seguridad del correo de tu empresa: control de envíos, inventario con responsables y documento de gobernanza descargable.
+                    </p>
+                    <div class="space-y-2 text-xs text-slate-500 italic">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot w-4"></i>
+                            Santiago, Chile
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Links Quick Access -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16">
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Producto</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/como-funciona" class="hover:text-blue-400 transition-colors font-medium">Cómo funciona</a></li>
+                            <li><a href="/plataforma" class="hover:text-blue-400 transition-colors">Plataforma</a></li>
+                            <li><a href="/dmarc-para-empresas" class="hover:text-blue-400 transition-colors">DMARC para empresas</a></li>
+                            <li><a href="/precios" class="hover:text-blue-400 transition-colors">Precios</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Soluciones</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/seguridad-correo-proveedores" class="hover:text-blue-400 transition-colors">Seguridad para proveedores</a></li>
+                            <li><a href="/informe-higiene-correo-corporativo" class="hover:text-blue-400 transition-colors">Informe de higiene</a></li>
+                            <li><a href="/control-envios-dominio" class="hover:text-blue-400 transition-colors">Control de envíos</a></li>
+                            <li><a href="/suplantacion-correo-empresa" class="hover:text-blue-400 transition-colors">Detener suplantación</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Herramientas gratis</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/herramientas" class="hover:text-blue-400 transition-colors font-semibold">Todas las herramientas</a></li>
+                            <li><a href="/quien-puede-enviar-correos" class="hover:text-blue-400 transition-colors">Verificador de remitentes</a></li>
+                            <li><a href="/domain-checker" class="hover:text-blue-400 transition-colors">Chequeo de seguridad</a></li>
+                            <li><a href="/verificar-lista-negra" class="hover:text-blue-400 transition-colors">Verificador de listas negras</a></li>
+                            <li><a href="/inboxscore" class="hover:text-blue-400 transition-colors">InboxScore</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Compañía</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/blog/" class="hover:text-blue-400 transition-colors">Blog</a></li>
+                            <li><a href="/guias" class="hover:text-blue-400 transition-colors">Guías</a></li>
+                            <li><a href="/glosario/" class="hover:text-blue-400 transition-colors">Glosario</a></li>
+                            <li><a href="/faq" class="hover:text-blue-400 transition-colors">Preguntas Frecuentes</a></li>
+                            <li><a href="/terminos" class="hover:text-blue-400 transition-colors">Términos</a></li>
+                            <li><a href="/privacidad" class="hover:text-blue-400 transition-colors">Privacidad</a></li>
+                            <li><a href="https://www.linkedin.com/company/inboxseguro" target="_blank"
+                                    class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-brands fa-linkedin-in text-xs"></i> LinkedIn de la Empresa
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-xs text-slate-600">
+                    © 2026 InboxSeguro. Todos los derechos reservados. Hecho con precisión en Santiago, Chile.
+                </p>
+                <div class="flex gap-4">
+                    <a href="mailto:contacto@inboxseguro.com" class="text-slate-600 hover:text-white transition-colors">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+    <!-- /chrome:footer -->
+<script>
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+        iconClose.classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+    }
+</script>
+<script src="/analytics-config.js"></script>
+<script src="/analytics-loader.js"></script>
+<script src="/seo-analytics.js" defer></script>
+<script src="/session-cta.js" defer></script>
+</body>
+</html>
