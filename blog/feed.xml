@@ -6,6 +6,13 @@
     <description>Guías prácticas de seguridad de correo para empresas.</description>
     <language>es-cl</language>
     <item>
+      <title>Registro PTR y DNS inverso: guía para correo</title>
+      <link>https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/</link>
+      <guid isPermaLink="true">https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 -0000</pubDate>
+      <description>Qué es un registro PTR, cómo comprobar el DNS inverso de tu IP de envío en ambos sentidos y por qué Google lo pide a quien envía correo.</description>
+    </item>
+    <item>
       <title>Cómo leer un reporte DMARC agregado (RUA)</title>
       <link>https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/</link>
       <guid isPermaLink="true">https://www.inboxseguro.com/blog/como-leer-reporte-dmarc-agregado-rua/</guid>
