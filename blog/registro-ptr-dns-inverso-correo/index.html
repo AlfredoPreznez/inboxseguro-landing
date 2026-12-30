@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro PTR y DNS inverso: guía para correo | InboxSeguro</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="description" content="Qué es un registro PTR, cómo comprobar el DNS inverso de tu IP de envío en ambos sentidos y por qué Google lo pide a quien envía correo.">
+    <link rel="canonical" href="https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="InboxSeguro">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:url" content="https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/">
+    <meta property="og:title" content="Registro PTR y DNS inverso: guía para correo | InboxSeguro">
+    <meta property="og:description" content="Qué es un registro PTR, cómo comprobar el DNS inverso de tu IP de envío en ambos sentidos y por qué Google lo pide a quien envía correo.">
+    <meta property="og:image" content="https://www.inboxseguro.com/blog/covers/registro-ptr-dns-inverso-correo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Registro PTR y DNS inverso: guía para correo | InboxSeguro">
+    <meta name="twitter:description" content="Qué es un registro PTR, cómo comprobar el DNS inverso de tu IP de envío en ambos sentidos y por qué Google lo pide a quien envía correo.">
+    <meta name="twitter:image" content="https://www.inboxseguro.com/blog/covers/registro-ptr-dns-inverso-correo.png">
+    <link rel="alternate" type="application/rss+xml" title="Blog InboxSeguro" href="https://www.inboxseguro.com/blog/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/fontawesome/icons.min.css?v=1.0.0">
+    <link rel="stylesheet" href="/styles.css?v=1.0.8">
+    <link rel="stylesheet" href="/blog.css?v=1.2.3">
+    
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Registro PTR y DNS inverso: guía para correo",
+  "description": "Qué es un registro PTR, cómo comprobar el DNS inverso de tu IP de envío en ambos sentidos y por qué Google lo pide a quien envía correo.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Organization",
+    "name": "InboxSeguro"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "InboxSeguro",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.inboxseguro.com/logo.png"
+    }
+  },
+  "image": [
+    "https://www.inboxseguro.com/blog/covers/registro-ptr-dns-inverso-correo.png"
+  ],
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/"
+  },
+  "url": "https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://www.inboxseguro.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://www.inboxseguro.com/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Registro PTR y DNS inverso: guía para correo",
+      "item": "https://www.inboxseguro.com/blog/registro-ptr-dns-inverso-correo/"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué es un registro PTR?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Es un registro DNS que asocia una dirección IP con un nombre de host. Según la RFC 1035, es un puntero a un nombre de dominio. Google llama registros PTR a los registros DNS inversos, y la consulta que los busca se arma invirtiendo la IP y agregando in-addr.arpa."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Cómo sé si el DNS inverso de mi IP de envío está bien?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Compruébalo en los dos sentidos. Según Google, la IP pública del servidor que envía debe tener un PTR que se resuelva en un nombre de host, y ese nombre debe tener un registro A (IPv4) o AAAA (IPv6) que se resuelva en la misma IP pública. Google indica usar la herramienta Dig de la Caja de herramientas de Google Admin para buscar un registro PTR."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Un PTR faltante hace que el correo se rechace o vaya a spam?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Puede pasar. Microsoft explica que algunos servidores de correo revisan el registro inverso como control antispam básico y pueden rechazar los mensajes o marcarlos como spam si no encuentran un PTR válido para el servidor que envía. Además, Google incluye los registros DNS válidos en ambas direcciones entre los requisitos para todos los remitentes que envían correos a cuentas de Gmail."
+      }
+    }
+  ]
+}
+</script>
+
+
+</head>
+<body class="bg-white text-slate-800 antialiased relative min-h-screen flex flex-col">
+<!-- chrome:nav -->
+    <div data-nosnippet>
+    <nav class="fixed w-full z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16 md:h-20 items-center">
+
+                <a href="/" class="flex items-center gap-1.5 cursor-pointer">
+                    <img src="/logo.png" alt=""
+                        class="h-8 md:h-9 w-auto object-contain">
+                    <span class="flex items-baseline gap-0.5 leading-none font-bold text-white select-none">
+                        <span class="text-lg md:text-xl">Inbox<span class="text-brand-600">Seguro</span></span>
+                        <sup class="text-brand-600 text-[0.6rem] font-bold relative top-[-0.8em]">TM</sup>
+                    </span>
+                </a>
+
+                <div class="hidden lg:flex items-center text-sm font-medium" style="gap:0.85rem">
+                    <a href="/como-funciona" class="text-slate-300 hover:text-white transition-colors whitespace-nowrap">Cómo funciona</a>
+                    <a href="/plataforma" class="text-slate-300 hover:text-white transition-colors">Plataforma</a>
+                    <a href="/precios" class="text-slate-300 hover:text-white transition-colors">Precios</a>
+                    <a href="/herramientas" class="text-slate-300 hover:text-white transition-colors">Herramientas</a>
+                    <a href="/blog/" class="text-slate-300 hover:text-white transition-colors">Blog</a>
+
+                                        <!-- Dropdown Recursos -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-slate-300 hover:text-white transition-colors focus:outline-none py-2 cursor-pointer">
+                            <span>Recursos</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:rotate-180 text-slate-400 group-hover:text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 mt-1 w-[480px] rounded-xl bg-white border border-slate-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-4 grid grid-cols-2 gap-4">
+                            <!-- Columna 1: Herramientas gratis -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Herramientas gratis</span>
+                                <div class="space-y-1">
+                                    <a href="/domain-checker" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Chequeo de seguridad</span>
+                                    </a>
+                                    <a href="/quien-puede-enviar-correos" class="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors font-semibold">
+                                        <span>Verificador de remitentes</span>
+                                    </a>
+                                    <a href="/verificar-lista-negra" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Verificador de listas negras</span>
+                                    </a>
+                                    <a href="/inboxscore" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>InboxScore</span>
+                                    </a>
+                                    <a href="/herramientas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Todas las herramientas</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Columna 2: Aprender -->
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Aprender</span>
+                                <div class="space-y-1">
+                                    <a href="/guias" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guías de configuración</span>
+                                    </a>
+                                    <a href="/glosario/" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Glosario DNS</span>
+                                    </a>
+                                    <a href="/dmarc-para-empresas" class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">
+                                        <span>Guía DMARC para empresas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/contacto" class="text-slate-300 hover:text-white transition-colors">Contacto</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="hidden md:block whitespace-nowrap text-sm font-medium text-slate-300 hover:text-white transition-colors">Acceso Clientes</a>
+                    <a href="/precios"
+                        class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-semibold text-slate-300 hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors" data-seo-event="cta_precios">Ver planes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min"
+                        target="_blank" rel="noopener" data-seo-event="cta_demo_calendly"
+                        onclick="if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 md:px-5 md:py-2.5 rounded-lg text-sm font-semibold shadow-lg transition-colors">Agendar demo</a>
+                    <!-- Hamburger -->
+                    <button id="menuBtn" onclick="toggleMobileMenu()"
+                        class="lg:hidden p-2 text-slate-300 hover:text-white cursor-pointer">
+                        <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-lg">
+            <div class="px-4 py-4 space-y-1">
+                <a href="/como-funciona" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Cómo funciona</a>
+                <a href="/plataforma" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Plataforma</a>
+                <a href="/precios" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Precios</a>
+                <a href="/herramientas" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Herramientas</a>
+                <a href="/blog/" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Blog</a>
+
+                <!-- Recursos: Aprender (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-blue-500 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Aprender</span>
+                    <a href="/guias" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guías de configuración</a>
+                    <a href="/glosario/" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Glosario DNS</a>
+                    <a href="/dmarc-para-empresas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Guía DMARC para empresas</a>
+                </div>
+
+                <!-- Recursos: Herramientas gratis (móvil) -->
+                <div class="px-4 py-2 border-l-2 border-brand-600 my-2 space-y-1 bg-slate-50/50 rounded-r-lg">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Herramientas gratis</span>
+                    <a href="/domain-checker" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Chequeo de seguridad</a>
+                    <a href="/quien-puede-enviar-correos" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm font-semibold text-slate-700 hover:text-brand-600 transition-colors">Verificador de remitentes</a>
+                    <a href="/verificar-lista-negra" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Verificador de listas negras</a>
+                    <a href="/inboxscore" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">InboxScore</a>
+                    <a href="/herramientas" onclick="closeMobileMenu()"
+                        class="block py-2 pl-2 text-sm text-slate-600 hover:text-brand-600 transition-colors">Todas las herramientas</a>
+                </div>
+
+                <a href="/contacto" onclick="closeMobileMenu()"
+                    class="block px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-lg transition-colors">Contacto</a>
+                <div class="pt-2 border-t border-slate-100 space-y-1">
+                    <a href="https://panel.inboxseguro.com/login"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Acceso Clientes</a>
+                    <a href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener" onclick="closeMobileMenu(); if (typeof gtag==='function') gtag('event','schedule_demo');"
+                        class="block px-4 py-3 text-sm font-medium text-brand-600 hover:bg-blue-50 rounded-lg transition-colors">Agendar demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+    <!-- /chrome:nav -->
+<main class="flex-grow">
+
+<article class="blog-article">
+    <header class="blog-article-hero">
+        <div class="blog-article-hero-inner">
+            <nav class="blog-breadcrumbs blog-breadcrumbs--on-dark" aria-label="Miga de pan">
+                <a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span>Registro PTR y DNS inverso: guía para correo
+            </nav>
+            <span class="blog-chip blog-chip--on-dark">Entregabilidad</span>
+            <h1 class="blog-article-h1">Registro PTR y DNS inverso: guía para correo</h1>
+            <p class="blog-meta blog-meta--on-dark">
+                <time datetime="2026-12-24" data-updated="2026-12-24">
+                    24 de diciembre de 2026
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>8 min de lectura</span>
+                
+            </p>
+            
+            <div class="blog-listen" data-nosnippet>
+                <p class="blog-listen-label" id="blog-listen-label-registro-ptr-dns-inverso-correo">
+                    Escuchar este artículo · 9:18
+                </p>
+                <audio
+                    class="blog-listen-audio"
+                    controls
+                    preload="none"
+                    controlslist="nodownload"
+                    aria-labelledby="blog-listen-label-registro-ptr-dns-inverso-correo"
+                >
+                    <source src="/blog/registro-ptr-dns-inverso-correo/audio.mp3" type="audio/mpeg">
+                    Tu navegador no admite audio HTML5.
+                </audio>
+            </div>
+            
+        </div>
+    </header>
+
+    <div class="blog-article-body blog-article-body--with-toc">
+        
+        <details class="blog-toc blog-toc--mobile">
+            <summary class="blog-toc-summary">Contenido</summary>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-un-registro-ptr-y-que-es-el-dns-inverso">Qué es un registro PTR y qué es el DNS inverso</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#por-que-importa-al-enviar-correo">Por qué importa al enviar correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#la-comprobacion-en-los-dos-sentidos">La comprobación en los dos sentidos</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#si-envias-con-un-proveedor-de-correo">Si envías con un proveedor de correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#ipv6-cuando-el-ptr-no-usa-ipv6">IPv6: cuando el PTR no usa IPv6</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#ip-compartida-un-tema-aparte-del-ptr">IP compartida: un tema aparte del PTR</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </details>
+        
+
+        <div class="blog-article-main">
+            <div class="blog-prose">
+                
+                <div class="blog-summary" role="note" aria-label="Respuesta corta">
+                    <p><strong>Respuesta corta:</strong> Un registro PTR asocia una dirección IP con un nombre de host y forma parte del DNS inverso. Para comprobarlo, la IP pública del servidor que envía debe tener un PTR que se resuelva en un nombre de host, y ese nombre debe tener un registro A (IPv4) o AAAA (IPv6) que vuelva a la misma IP. Google pide a todos los remitentes registros DNS válidos en ambas direcciones, y Microsoft explica que algunos servidores pueden rechazar el mensaje o marcarlo como spam si no encuentran un PTR válido.</p>
+                </div>
+                
+                <p>Un correo de tu empresa rebota con el código <code>550 5.7.1</code>, y lo primero que piensas es en una lista negra. A veces la causa es otra: el <strong>registro PTR</strong> de la IP desde la que sale tu correo, es decir, su DNS inverso.</p>
+<p>Esta guía explica qué es un registro PTR, cómo comprobar el DNS inverso de tu IP de envío en los dos sentidos y qué piden Google y Microsoft. Si el rebote sí apunta a una lista negra, revisa <a href="/blog/como-saber-si-mi-ip-esta-en-lista-negra/">cómo saber si tu IP está en una lista negra</a>.</p>
+<h2  id="que-es-un-registro-ptr-y-que-es-el-dns-inverso">Qué es un registro PTR y qué es el DNS inverso</h2>
+<p>El <strong>DNS</strong> traduce nombres de dominio a direcciones IP: preguntas por <code>correo.ejemplo.cl</code> y obtienes, por ejemplo, <code>192.0.2.10</code>. El <strong>DNS inverso</strong> hace el camino contrario, y el registro que guarda esa respuesta es el <strong>registro PTR</strong>. Según la <a href="https://www.rfc-editor.org/rfc/rfc1035.html">RFC 1035</a>, el PTR es un puntero a un nombre de dominio (sección 3.3.12). En la práctica, asocia una IP con un nombre de host, es decir, el nombre de un servidor.</p>
+<p>Para buscar un PTR no se consulta el nombre del dominio, sino un nombre armado con la propia IP. Microsoft lo describe así: las zonas inversas tienen el formato de la IP invertida más <code>in-addr.arpa</code>. Por ejemplo, si la IP es A.B.C.D, la consulta es D.C.B.A.in-addr.arpa.</p>
+<p>Con una IP de documentación:</p>
+<pre><code>IP:      192.0.2.10
+Consulta inversa: 10.2.0.192.in-addr.arpa
+</code></pre>
+<p>Microsoft también indica que, por lo general, las zonas inversas las mantiene tu proveedor de internet (ISP). Por eso, para cambiar el PTR de una IP hay que acudir a quien la administra, a diferencia de registros de tu dominio como <a href="/blog/que-es-un-registro-mx/">el registro MX</a>.</p>
+<h2  id="por-que-importa-al-enviar-correo">Por qué importa al enviar correo</h2>
+<p>Google incluye este punto en sus <a href="https://support.google.com/a/answer/81126?hl=es">directrices para remitentes de correos</a>, dentro de los requisitos para todos los remitentes que envían correos a cuentas de Gmail desde el 1 de febrero de 2024:</p>
+<blockquote>
+<p>Asegúrate de que los dominios o las IPs de envío tengan registros DNS válidos en ambas direcciones (tanto directos como inversos, también denominados &ldquo;registros PTR&rdquo;).</p>
+</blockquote>
+<p>Google explica que seguir estas directrices ayuda a que los correos lleguen a Gmail y a evitar que los limite, los bloquee o los marque como spam.</p>
+<p>Microsoft, en su documentación del <a href="https://learn.microsoft.com/en-us/connectivity-analyzer/ip-address-does-not-have-ptr-record-dns">analizador de conectividad</a>, agrega el punto de vista de otros destinatarios: algunos servidores de correo revisan el registro inverso como un control antispam básico. Si no encuentran un PTR válido para el servidor que envía, pueden rechazar los mensajes de tu dominio o marcarlos como spam.</p>
+<p>En resumen, un PTR faltante o que no coincide puede traducirse en correos que rebotan o que terminan en la carpeta de spam. Otras causas de ese problema están en <a href="/blog/mis-correos-llegan-a-spam/">por qué tus correos llegan a spam</a>.</p>
+<h2  id="la-comprobacion-en-los-dos-sentidos">La comprobación en los dos sentidos</h2>
+<p>Un PTR tiene que coincidir en ambos sentidos. Google lo explica así:</p>
+<ol>
+<li><strong>De la IP al nombre (DNS inverso).</strong> La IP pública del servidor SMTP que envía debe tener un PTR que se resuelva en un nombre de host.</li>
+<li><strong>Del nombre a la IP (DNS directo).</strong> Ese mismo nombre de host debe tener un registro A (para IPv4) o AAAA (para IPv6) que se resuelva en la misma IP pública que usa el servidor de envío.</li>
+</ol>
+<p>Google lo resume como algo importante: la IP de envío debe coincidir con la IP del nombre de host indicado en el registro PTR.</p>
+<p>Un ejemplo con dominios e IP de documentación:</p>
+<pre><code>192.0.2.10            PTR   correo.ejemplo.cl
+correo.ejemplo.cl     A     192.0.2.10
+</code></pre>
+<p>Si el PTR de <code>192.0.2.10</code> apunta a <code>correo.ejemplo.cl</code>, pero <code>correo.ejemplo.cl</code> se resuelve en otra IP, la comprobación no cierra. Lo mismo pasa si la IP no tiene PTR.</p>
+<p>Para buscar un registro PTR, Google indica usar la herramienta <strong>Dig</strong> de la Caja de herramientas de Google Admin. Google también recomienda configurar registros DNS inversos válidos de las IP de tu servidor de envío que dirijan a tu dominio.</p>
+<p>Si necesitas identificar la IP desde la que salió un correo concreto, revisa <a href="/blog/como-leer-encabezados-de-un-correo/">cómo leer los encabezados de un correo</a>.</p>
+<h2  id="si-envias-con-un-proveedor-de-correo">Si envías con un proveedor de correo</h2>
+<p>Si tu empresa envía con un proveedor de correo, es posible que no administres la IP desde la que salen tus mensajes. En ese caso, el PTR de esa IP depende de quien la controla. Como las zonas inversas las suele mantener quien administra la IP, lo razonable es pedirle a quien controla la IP de envío que confirme su PTR.</p>
+<p>Un caso documentado muestra por qué conviene leer bien los rebotes. Microsoft explica que algunos servidores destinatarios exigen que el nombre del servidor incluido en el <strong>HELO</strong> del mensaje, el saludo con el que el servidor de envío se identifica ante el servidor destinatario, tenga un registro PTR correspondiente. Si no se cumple, pueden rechazar el correo con un error que suele decir que el nombre de host del servidor de origen no coincide con su IP.</p>
+<p>Microsoft documenta que <a href="https://learn.microsoft.com/en-us/troubleshoot/exchange/antispam-and-protection/cannot-send-emails-to-external-recipients">Microsoft 365</a> usa varias direcciones IP para enviar correo y que, por limitaciones del DNS, no todas pueden asociarse mediante el PTR al nombre de servidor que aparece en el HELO. También explica que sus IP de envío tienen DNS inverso confirmado en sentido directo: cada una tiene un registro inverso y uno directo con información coincidente.</p>
+<p>Microsoft aclara que usar varias IP para enviar es algo estándar en la mayoría de los sistemas de correo grandes y es así por diseño. Si un destinatario rechaza por este motivo, Microsoft indica contactar al administrador del sistema del destinatario. No es, entonces, un fallo de la empresa que envía.</p>
+<h2  id="ipv6-cuando-el-ptr-no-usa-ipv6">IPv6: cuando el PTR no usa IPv6</h2>
+<p><strong>IPv6</strong> es el formato de direcciones más nuevo. Google explica que los errores de autorización de IPv6 pueden indicar que el registro PTR del servidor de envío no utiliza IPv6. Si usas un proveedor de servicios de correo, Google indica asegurarte de que use un registro PTR de IPv6.</p>
+<p>Este es el ejemplo de error de autorización de IPv6 que muestra Google:</p>
+<pre><code>550, &quot;5.7.1&quot;: el mensaje no cumple las directrices de envío de IPv6 relativas a registros PTR y a autenticación.
+</code></pre>
+<p>Ojo con el código: Google también documenta <code>550, "5.7.1"</code> para mensajes rechazados porque la IP del servidor de envío está en una lista de IP suspendidas, algo que puede pasar si envías desde una IP compartida con mala reputación. Por eso, antes de concluir nada, lee el texto completo del rebote, no solo el código. Si el texto habla de una lista de IP suspendidas, sigue <a href="/blog/como-saber-si-mi-dominio-esta-en-lista-negra/">cómo saber si tu dominio está en una lista negra</a>.</p>
+<h2  id="ip-compartida-un-tema-aparte-del-ptr">IP compartida: un tema aparte del PTR</h2>
+<p>Una <strong>IP compartida</strong> es una dirección IP que usan varios remitentes de correo. Google explica que la actividad de los remitentes que usan una IP compartida afecta la reputación de todos los remitentes de esa IP, y que una reputación negativa puede afectar el porcentaje de entrega.</p>
+<p>Si envías desde una IP compartida, Google recomienda asegurarte de que no figure en ninguna lista de direcciones IP bloqueadas de internet, porque es más probable que los mensajes enviados desde IP incluidas en una lista de bloqueadas se marquen como spam.</p>
+<p>Es una revisión distinta de la del PTR. Para las listas de bloqueo, usa el <a href="/verificar-lista-negra">verificador de listas negras</a> y, si quieres entender cómo funcionan esas listas, lee <a href="/blog/que-es-una-rbl-lista-negra-dns/">qué es una RBL o lista negra DNS</a>. Sobre la valoración que hacen los receptores de tus envíos, revisa <a href="/blog/reputacion-de-dominio-de-correo/">la reputación de dominio de correo</a>.</p>
+<h2  id="como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</h2>
+<p>El registro PTR es solo una pieza de la entrega de tus correos. InboxSeguro te ayuda con la parte que depende de tu dominio:</p>
+<ul>
+<li>Te muestra qué sistemas envían correo con tu dominio y te permite asignar un responsable a cada uno.</li>
+<li>Te guía para avanzar con DMARC de forma gradual, de <code>p=none</code> a <code>quarantine</code> y <code>reject</code>, sin cortar correos legítimos.</li>
+<li>Monitorea 6 listas negras cada hora.</li>
+<li>Muestra el estado DNS de SPF, DKIM, DMARC, BIMI, MTA-STS y RUA.</li>
+<li>Detecta posibles suplantaciones de tu dominio.</li>
+</ul>
+<p>Para revisar el PTR, usa la comprobación en los dos sentidos de esta guía, con la herramienta Dig que recomienda Google, o consulta a quien administra la IP de envío.</p>
+<h2  id="fuentes">Fuentes</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1035.html">RFC 1035: Domain names - implementation and specification</a>, sección 3.3.12 (PTR).</li>
+<li><a href="https://support.google.com/a/answer/81126?hl=es">Google: Directrices para remitentes de correos</a>, secciones &ldquo;Requisitos para todos los remitentes&rdquo;, &ldquo;Direcciones IP&rdquo;, &ldquo;Direcciones IP compartidas&rdquo;, &ldquo;Solucionar los motivos por los que se rechaza el correo&rdquo; y &ldquo;Corregir errores de autorización de IPv6&rdquo;.</li>
+<li><a href="https://learn.microsoft.com/en-us/connectivity-analyzer/ip-address-does-not-have-ptr-record-dns">Microsoft Learn: IP Address does not have a PTR record in DNS</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/exchange/antispam-and-protection/cannot-send-emails-to-external-recipients">Microsoft Learn: Recipient rejects mail from Microsoft 365 and host name does not match IP address error</a>.</li>
+</ul>
+                
+                <section class="blog-faq" aria-labelledby="preguntas-frecuentes">
+                    <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+                    
+                    <h3>¿Qué es un registro PTR?</h3>
+                    <p>Es un registro DNS que asocia una dirección IP con un nombre de host. Según la RFC 1035, es un puntero a un nombre de dominio. Google llama registros PTR a los registros DNS inversos, y la consulta que los busca se arma invirtiendo la IP y agregando in-addr.arpa.</p>
+                    
+                    <h3>¿Cómo sé si el DNS inverso de mi IP de envío está bien?</h3>
+                    <p>Compruébalo en los dos sentidos. Según Google, la IP pública del servidor que envía debe tener un PTR que se resuelva en un nombre de host, y ese nombre debe tener un registro A (IPv4) o AAAA (IPv6) que se resuelva en la misma IP pública. Google indica usar la herramienta Dig de la Caja de herramientas de Google Admin para buscar un registro PTR.</p>
+                    
+                    <h3>¿Un PTR faltante hace que el correo se rechace o vaya a spam?</h3>
+                    <p>Puede pasar. Microsoft explica que algunos servidores de correo revisan el registro inverso como control antispam básico y pueden rechazar los mensajes o marcarlos como spam si no encuentran un PTR válido para el servidor que envía. Además, Google incluye los registros DNS válidos en ambas direcciones entre los requisitos para todos los remitentes que envían correos a cuentas de Gmail.</p>
+                    
+                </section>
+                
+            </div>
+
+            <aside class="blog-cta" aria-label="Siguiente paso">
+                <h2>Revisa tu dominio gratis</h2>
+                <p>Usa las herramientas gratuitas para ver qué hay publicado en DNS, o agenda una demo si quieres inventario continuo de quién envía con tu dominio.</p>
+                <div class="blog-cta-tools">
+                    <a href="/spf-checker" data-seo-event="cta_spf_checker">Verificador SPF</a>
+                    <a href="/dmarc-checker" data-seo-event="cta_dmarc_checker">Verificador DMARC</a>
+                    <a href="/dkim-checker" data-seo-event="cta_dkim_checker">Verificador DKIM</a>
+                </div>
+                <div class="blog-cta-actions">
+                    <a class="blog-cta-primary" href="/domain-checker" data-seo-event="cta_domain_checker">Diagnóstico completo</a>
+                    <a class="blog-cta-secondary" href="https://calendly.com/alfredo-inboxseguro/30min" target="_blank" rel="noopener"
+                       data-seo-event="cta_demo_calendly" onclick="if (typeof gtag==='function') gtag('event','schedule_demo');">Agendar demo</a>
+                </div>
+            </aside>
+        </div>
+
+        
+        <nav class="blog-toc blog-toc--desktop" aria-label="Contenido del artículo">
+            <p class="blog-toc-title">Contenido</p>
+            <ol class="blog-toc-list">
+                
+                <li class="blog-toc-item">
+                    <a href="#que-es-un-registro-ptr-y-que-es-el-dns-inverso">Qué es un registro PTR y qué es el DNS inverso</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#por-que-importa-al-enviar-correo">Por qué importa al enviar correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#la-comprobacion-en-los-dos-sentidos">La comprobación en los dos sentidos</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#si-envias-con-un-proveedor-de-correo">Si envías con un proveedor de correo</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#ipv6-cuando-el-ptr-no-usa-ipv6">IPv6: cuando el PTR no usa IPv6</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#ip-compartida-un-tema-aparte-del-ptr">IP compartida: un tema aparte del PTR</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#como-ayuda-inboxseguro">Cómo ayuda InboxSeguro</a>
+                </li>
+                
+                <li class="blog-toc-item">
+                    <a href="#fuentes">Fuentes</a>
+                </li>
+                
+            </ol>
+        </nav>
+        
+    </div>
+</article>
+
+</main>
+<!-- chrome:footer -->
+    <div data-nosnippet>
+    <footer class="bg-slate-950 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+                <!-- Brand & Address -->
+                <div class="max-w-sm">
+                    <div class="flex items-center gap-1.5 mb-4">
+                        <img src="/logo.png" alt="" class="h-6 w-auto grayscale">
+                        <span class="font-bold text-white text-lg tracking-tight">
+                            Inbox<span class="text-blue-400">Seguro</span><sup class="text-[0.5rem] relative top-[-0.6em]">&trade;</sup>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                        Seguridad del correo de tu empresa: control de envíos, inventario con responsables y documento de gobernanza descargable.
+                    </p>
+                    <div class="space-y-2 text-xs text-slate-500 italic">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot w-4"></i>
+                            Santiago, Chile
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Links Quick Access -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16">
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Producto</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/como-funciona" class="hover:text-blue-400 transition-colors font-medium">Cómo funciona</a></li>
+                            <li><a href="/plataforma" class="hover:text-blue-400 transition-colors">Plataforma</a></li>
+                            <li><a href="/dmarc-para-empresas" class="hover:text-blue-400 transition-colors">DMARC para empresas</a></li>
+                            <li><a href="/precios" class="hover:text-blue-400 transition-colors">Precios</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Soluciones</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/seguridad-correo-proveedores" class="hover:text-blue-400 transition-colors">Seguridad para proveedores</a></li>
+                            <li><a href="/informe-higiene-correo-corporativo" class="hover:text-blue-400 transition-colors">Informe de higiene</a></li>
+                            <li><a href="/control-envios-dominio" class="hover:text-blue-400 transition-colors">Control de envíos</a></li>
+                            <li><a href="/suplantacion-correo-empresa" class="hover:text-blue-400 transition-colors">Detener suplantación</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Herramientas gratis</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/herramientas" class="hover:text-blue-400 transition-colors font-semibold">Todas las herramientas</a></li>
+                            <li><a href="/quien-puede-enviar-correos" class="hover:text-blue-400 transition-colors">Verificador de remitentes</a></li>
+                            <li><a href="/domain-checker" class="hover:text-blue-400 transition-colors">Chequeo de seguridad</a></li>
+                            <li><a href="/verificar-lista-negra" class="hover:text-blue-400 transition-colors">Verificador de listas negras</a></li>
+                            <li><a href="/inboxscore" class="hover:text-blue-400 transition-colors">InboxScore</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm mb-4 uppercase tracking-wider">Compañía</h4>
+                        <ul class="space-y-2 text-sm text-slate-500">
+                            <li><a href="/blog/" class="hover:text-blue-400 transition-colors">Blog</a></li>
+                            <li><a href="/guias" class="hover:text-blue-400 transition-colors">Guías</a></li>
+                            <li><a href="/glosario/" class="hover:text-blue-400 transition-colors">Glosario</a></li>
+                            <li><a href="/faq" class="hover:text-blue-400 transition-colors">Preguntas Frecuentes</a></li>
+                            <li><a href="/terminos" class="hover:text-blue-400 transition-colors">Términos</a></li>
+                            <li><a href="/privacidad" class="hover:text-blue-400 transition-colors">Privacidad</a></li>
+                            <li><a href="https://www.linkedin.com/company/inboxseguro" target="_blank"
+                                    class="hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                                    <i class="fa-brands fa-linkedin-in text-xs"></i> LinkedIn de la Empresa
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-xs text-slate-600">
+                    © 2026 InboxSeguro. Todos los derechos reservados. Hecho con precisión en Santiago, Chile.
+                </p>
+                <div class="flex gap-4">
+                    <a href="mailto:contacto@inboxseguro.com" class="text-slate-600 hover:text-white transition-colors">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </div>
+    <!-- /chrome:footer -->
+<script>
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+        iconClose.classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        const iconOpen = document.getElementById('menuIconOpen');
+        const iconClose = document.getElementById('menuIconClose');
+        menu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+    }
+</script>
+<script src="/analytics-config.js"></script>
+<script src="/analytics-loader.js"></script>
+<script src="/seo-analytics.js" defer></script>
+<script src="/session-cta.js" defer></script>
+</body>
+</html>

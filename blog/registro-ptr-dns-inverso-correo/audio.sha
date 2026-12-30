@@ -1,0 +1,11 @@
+{
+  "version": "audio-v1",
+  "fingerprint": "007d31641d0186ad16f189ddd11b7b04",
+  "engine": "generative",
+  "voice": "Pedro",
+  "language": "es-US",
+  "lexicon_version": 5,
+  "billed_chars": 7858,
+  "duration_sec": 558,
+  "bytes": 3350624
+}
